@@ -49,5 +49,30 @@
   "source": "Identified by the local AI model; its price estimate was implausible, so a rough default is used. HSN and GST are estimates",
   "osm_shop": "furniture",
   "search_terms": "office chair wholesale supplier"
+ },
+ "x_common_fired_brick": {
+  "label": "Common fired brick",
+  "unit": "units",
+  "hsn": "3206",
+  "gst_pct": 18,
+  "aliases": [
+   "brick",
+   "common fired brick",
+   "fired brick"
+  ],
+  "rules": {},
+  "learned": true,
+  "domain": "other",
+  "related": [],
+  "reference_price": 1000.0,
+  "unit_weight_kg": 2.5,
+  "spec_hints": [
+   "size",
+   "thickness",
+   "grade"
+  ],
+  "source": "Identified by the local AI model; price, HSN and GST are estimates",
+  "osm_shop": "wholesale",
+  "search_terms": "common fired brick supplier"
  }
 }

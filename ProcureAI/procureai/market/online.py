@@ -279,7 +279,7 @@ def nominatim_search(words: str, city: str, lat: float, lon: float, limit: int =
     return _rank_dedupe(out, lat, lon, limit)
 
 
-def places_search(query: str, lat: float, lon: float, limit: int = 10) -> list[dict[str, Any]]:
+def places_search(query: str, lat: float, lon: float, limit: int = 10, radius_m: float = 30000.0) -> list[dict[str, Any]]:
     """Google Places API (New): real businesses with Google rating, number of ratings and up to 5 reviews."""
     key = search_keys.get("google_places")
     if not key:
@@ -290,7 +290,7 @@ def places_search(query: str, lat: float, lon: float, limit: int = 10) -> list[d
     r = httpx.post("https://places.googleapis.com/v1/places:searchText", timeout=25,
                    headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask": ",".join(fields), "Content-Type": "application/json"},
                    json={"textQuery": query, "regionCode": "IN", "languageCode": "en",
-                         "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": 30000.0}}})
+                         "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": radius_m}}})
     if r.status_code != 200:
         raise RuntimeError(f"Google Places: HTTP {r.status_code} {r.text[:120]}")
     out = []
@@ -511,6 +511,104 @@ def parse_price(quotes: list[str]) -> Optional[float]:
             except ValueError:
                 pass
     return None
+
+
+# ── reviews for a business we already found (e.g. on the map) ──────────────
+
+_GENERIC = {"the", "and", "of", "pvt", "ltd", "private", "limited", "llp", "co", "company", "india", "shop", "store", "stores", "mart",
+            "traders", "trading", "enterprise", "enterprises", "agency", "agencies", "sales", "services", "service", "solutions",
+            "industries", "industry", "corporation", "corp", "group", "brothers", "bros", "sons", "and", "amp", "new", "shree", "shri", "sri"}
+
+
+def name_tokens(name: str) -> set[str]:
+    words = set(re.findall(r"[a-z0-9]{2,}", (name or "").lower()))
+    return (words - _GENERIC) or words
+
+
+def same_name(ours: str, theirs: str) -> bool:
+    """Is `theirs` (a search result, a listing title) this business? Its distinctive words must all appear;
+    "Sharma Electricals" must not pick up "Sharma Furniture"."""
+    a, b = name_tokens(ours), set(re.findall(r"[a-z0-9]{2,}", (theirs or "").lower()))
+    return bool(a) and len(a & b) / len(a) >= (1.0 if len(a) <= 2 else 0.75)
+
+
+def lookup_reviews(v: dict[str, Any], chat_json: Optional[Callable] = None, budget_s: float = 45) -> dict[str, Any]:
+    """Find this business's public rating and reviews by NAME and LOCATION: Google Places (the same place within ~1.5 km),
+    then web results (B2B listings, directories) whose page is clearly the same business. Only the business name and its
+    city/area are sent to the search provider; nothing about what we are buying. Nothing is kept unless it matches."""
+    t0 = time.time()
+    name, city = v["name"], v.get("city") or ""
+    area = ((v.get("contact") or {}).get("address") or "").split(",")
+    where = ", ".join(x.strip() for x in area[-3:] if x.strip()) or city
+    out: dict[str, Any] = {"found": [], "searched": [], "skipped": [], "no_provider": not sources()[1:]}
+    hit = cache_get("reviews", v["id"], 7)
+    if hit is not None:
+        return dict(hit, cached=True)
+    approx = (v.get("online") or {}).get("location_approx")
+    if search_keys.get("google_places"):
+        try:
+            res = places_search(f"{name} {where}", v["lat"], v["lon"], limit=5, radius_m=3000.0)
+            out["searched"].append(f"Google Places: “{name} {where}” ({len(res)} results)")
+            from procureai.market import db
+            for c in res:
+                km = db.haversine_km((v["lat"], v["lon"]), (c["lat"], c["lon"]))
+                if not same_name(name, c["name"]):
+                    out["skipped"].append(f"{c['name']}: different name")
+                    continue
+                if km > (5 if approx else 1.5):
+                    out["skipped"].append(f"{c['name']}: {km:.1f} km away, probably another branch or business")
+                    continue
+                if c.get("rating") or c.get("reviews"):
+                    out["found"].append({"source": "Google Maps", "url": c.get("source_url"), "ratings":
+                                         [{"source": "Google", "value": c["rating"]["value"], "best": 5, "count": c["rating"]["count"]}] if c.get("rating") else [],
+                                         "reviews": [{"text": r["text"], "by": r.get("by"), "rating": r.get("rating"), "date": r.get("date")} for r in c["reviews"]],
+                                         "phones": [c["phone"]] if c.get("phone") else [], "address": c.get("address")})
+                break
+        except Exception as e:
+            out["searched"].append(f"Google Places failed: {e}")
+    if search_keys.get("brave") or search_keys.get("tavily"):
+        rs = web_search(f'"{name}" {city} reviews', limit=8)
+        out["searched"].append(f"{rs[0]['source'] if rs else 'Web search'}: “{name}” {city} reviews ({len(rs)} results)")
+        own = urlparse((v.get("contact") or {}).get("website") or "").netloc
+        done_hosts = set()
+        for w in rs:
+            host = urlparse(w["url"]).netloc
+            if host in done_hosts or (own and host == own) or time.time() - t0 > budget_s:
+                continue
+            if not same_name(name, w.get("title") or ""):
+                out["skipped"].append(f"{host}: “{(w.get('title') or '')[:60]}” is not this business")
+                continue
+            done_hosts.add(host)
+            got = {"source": host.replace("www.", ""), "url": w["url"], "ratings": [], "reviews": [], "phones": [], "address": None}
+            if w.get("rating"):
+                got["ratings"].append({"source": got["source"], "value": float(w["rating"]), "best": 5, "count": int(w.get("review_count") or 0)})
+            page = fetch(w["url"])
+            if page and not page.get("blocked"):
+                st = structured(page)
+                txt = page.get("text", "")
+                same_place = (city.lower() in txt.lower()) or any(evidence_digits(p) in re.sub(r"\D", "", txt)
+                                                                   for p in [(v.get("contact") or {}).get("phone")] if p)
+                if not same_place:
+                    out["skipped"].append(f"{host}: page doesn't mention {city} or their phone, may be another business with the same name")
+                    continue
+                if st.get("rating") and not got["ratings"]:
+                    got["ratings"].append({"source": got["source"], "value": st["rating"]["value"], "best": st["rating"]["best"], "count": st["rating"]["count"]})
+                got["reviews"] += [{"text": r["text"], "by": r.get("by"), "rating": r.get("rating"), "date": r.get("date")} for r in st["reviews"]]
+                if not got["reviews"] and chat_json and time.time() - t0 < budget_s:
+                    ex = llm_extract(page, (v.get("categories") or ["their products"])[0].replace("_", " "), chat_json)
+                    got["reviews"] += [{"text": r["text"], "by": r.get("by"), "rating": r.get("rating"), "date": None} for r in ex.get("reviews", [])]
+            elif page:
+                out["skipped"].append(f"{host}: {page['blocked']}")
+            if got["ratings"] or got["reviews"]:
+                out["found"].append(got)
+    out["seconds"] = round(time.time() - t0)
+    if not out["no_provider"]:
+        cache_put("reviews", v["id"], out)
+    return out
+
+
+def evidence_digits(phone: Optional[str]) -> str:
+    return re.sub(r"\D", "", phone or "")[-10:] or "@@"
 
 
 # ── vendor records ──────────────────────────────────────────────────────────
@@ -876,6 +974,20 @@ def discover(item: dict[str, Any], dest: dict[str, Any], progress: Callable[[str
             ra = analyse(v["reviews"], llm=review_llm)
             v["online"]["review_analysis"] = {k: ra[k] for k in ("rating", "stated_avg", "review_count", "confidence", "summary", "flags", "aspects")}
         vendors.append(v)
+    need = [v for v in vendors if not v["reviews"] and not v.get("public_rating")]
+    left = deadline + 30 - time.time()
+    if need and len(sources()) > 1 and left > 8:
+        # businesses from the map carry no reviews: look each one up by name and location
+        progress(f"Looking up ratings and reviews for {len(need)} of them by name…")
+        from procureai.market import evidence
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            futs = {ex.submit(lookup_reviews, v, chat_json, min(30.0, left)): v for v in need}
+            wait(futs, timeout=left)
+            for f, v in futs.items():
+                if f.done() and not f.exception():
+                    for g in f.result()["found"]:
+                        if e := evidence.add_found(v["id"], g, "KayaAI (online lookup)"):
+                            v["reviews"] += [dict(r, id=f"{v['id']}-{e['id']}-{i}", synthetic=False, found_online=True) for i, r in enumerate(e["reviews"])]
     vendors.sort(key=lambda v: ({True: 0, None: 1, False: 2}[v["online"]["sells_item"]], -len(v["reviews"]),
                                 -len(v["online"]["products_seen"]), not v["contact"].get("website")))
     return {"vendors": vendors[:limit], "searched": searched, "excluded": excluded, "error": None, "seconds": round(time.time() - t0)}

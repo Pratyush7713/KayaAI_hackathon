@@ -173,6 +173,28 @@ def add(vid: str, text: str, source: Optional[str], added_by: str, url: Optional
     return entry
 
 
+def add_found(vid: str, found: dict[str, Any], by: str) -> Optional[dict[str, Any]]:
+    """Ratings and reviews KayaAI found online for this business (a lookup by its name and location). Stored like pasted
+    evidence, so it can be seen and deleted on the vendor page, but labelled as found online with its source page.
+    The same page found again replaces its older entry."""
+    if not (found.get("ratings") or found.get("reviews")):
+        return None
+    entry = {"id": f"EV-{datetime.now().strftime('%y%m%d%H%M%S')}-{uuid4().hex[:4]}", "added_at": datetime.now().isoformat(timespec="seconds"),
+             "added_by": by, "source": found["source"], "url": found.get("url"), "text": "", "found_online": True,
+             "ratings": found.get("ratings") or [], "reviews": [r for r in found.get("reviews") or [] if len(r.get("text") or "") > 10][:10],
+             "phones": found.get("phones") or [], "address": found.get("address")}
+    if (found.get("url") or found["source"]) in {x for x in load().get("_rejected", {}).get(vid, [])}:
+        return None  # a person removed this match before: it was the wrong business
+    with _LOCK:
+        global version
+        items = [e for e in load().get(vid, []) if not (e.get("found_online") and e["source"] == entry["source"])]
+        load()[vid] = items + [entry]
+        FILE.parent.mkdir(parents=True, exist_ok=True)
+        FILE.write_text(json.dumps(load(), indent=1, ensure_ascii=False), encoding="utf-8")
+        version += 1
+    return entry
+
+
 def remove(vid: str, eid: str) -> bool:
     global version
     with _LOCK:
@@ -180,6 +202,9 @@ def remove(vid: str, eid: str) -> bool:
         keep = [e for e in items if e["id"] != eid]
         if len(keep) == len(items):
             return False
+        for e in items:
+            if e["id"] == eid and e.get("found_online"):
+                load().setdefault("_rejected", {}).setdefault(vid, []).append(e.get("url") or e["source"])
         load()[vid] = keep
         FILE.write_text(json.dumps(load(), indent=1, ensure_ascii=False), encoding="utf-8")
         version += 1
@@ -188,11 +213,12 @@ def remove(vid: str, eid: str) -> bool:
 
 def apply(v: dict[str, Any]) -> dict[str, Any]:
     """The vendor record with pasted evidence folded in (ratings, reviews, phones, address checks)."""
-    ev = load().get(v["id"])
+    ev = load().get(v["id"]) if v["id"] != "_rejected" else None
     if not ev:
         return v
     v = dict(v)
-    v["public_ratings"] = [dict(r, pasted=True, added_at=e["added_at"]) for e in ev for r in e["ratings"]]
+    v["public_ratings"] = [dict(r, pasted=not e.get("found_online"), found_online=bool(e.get("found_online")), url=e.get("url"), added_at=e["added_at"])
+                           for e in ev for r in e["ratings"]]
     seen = {r["text"][:80] for r in v.get("reviews", [])}
     extra = []
     for e in ev:
@@ -201,8 +227,8 @@ def apply(v: dict[str, Any]) -> dict[str, Any]:
                 continue
             seen.add(r["text"][:80])
             extra.append({"id": f"{v['id']}-{e['id']}-{i + 1}", "by": r.get("by") or f"{e['source']} reviewer", "rating": r.get("rating"),
-                          "date": e["added_at"][:10], "text": r["text"], "source": e.get("url") or e["source"], "pasted": True,
-                          "synthetic": False})
+                          "date": r.get("date") or e["added_at"][:10], "text": r["text"], "source": e.get("url") or e["source"],
+                          "pasted": not e.get("found_online"), "found_online": bool(e.get("found_online")), "synthetic": False})
     v["reviews"] = list(v.get("reviews", [])) + extra
     known = digits((v.get("contact") or {}).get("phone"))
     phones = [p for e in ev for p in e["phones"]]

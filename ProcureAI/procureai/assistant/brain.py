@@ -151,6 +151,11 @@ def converse(text: str, *, user_name: str, role: str, org: str, catalogue: list[
                 msgs.append({"role": "assistant" if h["role"] == "assistant" else "user", "content": h["text"][:800]})
             msgs.append({"role": "user", "content": f"[{user_name}, {role}] {text}"})
             out = _chat(msgs, temperature=0.5, max_tokens=300)
+            if out and INVENTED.search(out):  # "Vendor A / Supplier B": made-up names; ask again, colder, then give up on it
+                msgs[0]["content"] += ("\nNever invent vendors, suppliers, companies or placeholders like 'Vendor A'. Name only vendors in the "
+                                       "context above, or say you'd need to shortlist vendors for that.")
+                out = _chat(msgs, temperature=0.0, max_tokens=300)
+                out = "" if out and INVENTED.search(out) else out
             if out and small_talk(text) and (len(out) > 320 or re.search(r"\b\d{6}\b|^\s*\d\.", out, re.M)):
                 out = ""  # a greeting answered with addresses or a numbered list: use the plain reply instead
             if out and PROMISE.search(out):
@@ -163,6 +168,7 @@ def converse(text: str, *, user_name: str, role: str, org: str, catalogue: list[
     return fallback_reply(text, user_name)
 
 
+INVENTED = re.compile(r"\b(?i:vendor|supplier|company|manufacturer|dealer)\s+[A-HJ-Z]\b(?![-'’])|\[(?i:vendor|supplier|company)[^\]]*\]")
 PROMISE = re.compile(r"\b(get back to you|let me (check|fetch|look|pull)|i'?ll (check|fetch|look into|pull|get back)|i'?m (checking|fetching|looking)"
                      r"|it might take a (moment|while)|shall i (proceed|fetch|go ahead)|would you like me to (fetch|check|pull|get|look)"
                      r"|need access to (our|the) (financial|accounting)|let'?s start (fresh|over|afresh)|(i'?ve|i have) (cleared|deleted|reset|removed)"
@@ -226,12 +232,33 @@ Open requests of this user (id: item, status, what we're waiting for):
 Purchase orders already placed (PO id: quantity x item, vendor, site, status):
 {orders}
 Question waiting for approval right now: {gate}
+What KayaAI asked and is still waiting for the user to answer:
+{waiting}
+Complaints already raised with vendors:
+{claims}
+Recent conversation (oldest first; read it to understand what the new message refers to):
+{history}
 Last thing KayaAI said: {last}
+
+A request that names a DIFFERENT item from the open request (e.g. "bricks" while a switch request is open) is new_requirement
+with that item, never add_details: an open request only gets details about its own item. Things the user mentions that we have
+never bought before are still real items; give them in "item" exactly as written.
+
+Decide from the WHOLE conversation, not from single words. If the message answers what KayaAI is waiting for, it is "answer"
+(even if it contains words like refund, chairs or a number). If it changes the subject, follow the new subject.
+A QUESTION about past orders ("which vendor was late?", "were any damaged?", "how much did we pay?") is recall: they want
+information. It is order_issue only when they REPORT a problem or ask us to act on one ("3 chairs were broken", "ask for a refund").
 
 Reply with JSON only:
 {{"intent": one of
-  "new_requirement"  (wants to buy something new),
-  "add_details"      (gives or changes details of the request being set up: quantity, specs, site, city, delivery date, or answers our question),
+  "answer"           (answers what KayaAI is waiting for, listed above: a type, a number, an order, a site, refund/replacement, both, etc.),
+  "spend"            (asks how much money was spent / invested / the total value of purchases / budget used),
+  "complaint_followup" (about a complaint already raised (listed above): sends photos or GRN evidence, wants a different remedy
+                      e.g. refund instead of the agreed replacement, accepts or rejects what the vendor offered),
+  "new_requirement"  (wants to buy something new: a different item, or the first mention of a purchase),
+  "add_details"      (gives or changes details of the request being set up: quantity, specs, site, city, delivery date, or answers our question;
+                      also CORRECTS what we understood, e.g. "not 1 unit, I want 20 trucks of brick", "I said 500, not 50", even when it
+                      names the same item again. Repeating the item of the request being set up is not a new purchase),
   "change_item"      (wants a different item / type for an open request),
   "cancel_request"   (drops, cancels or no longer needs a request),
   "approve"          (says yes / go ahead to the question waiting for approval),
@@ -266,12 +293,14 @@ Reply with JSON only:
  "confidence": 0.0-1.0}}"""
 
 
-def understand(text: str, requests: str, gate: str, last: str, orders: str = "") -> dict[str, Any]:
-    """What the user means by the whole message, in context. {} when the local model is off."""
+def understand(text: str, requests: str, gate: str, last: str, orders: str = "", history: Optional[list] = None,
+               waiting: str = "nothing", claims: str = "none") -> dict[str, Any]:
+    """What the user means by the whole message, in context (the recent conversation included). {} when the local model is off."""
     if not available():
         return {}
+    hist = "\n".join(f"{'User' if m['role'] == 'user' else 'KayaAI'}: {m['text'][:350]}" for m in (history or [])[-8:]) or "none"
     out = _json([{"role": "system", "content": UNDERSTAND.format(requests=requests or "none", orders=orders or "none", gate=gate or "none",
-                                                                 last=(last or "nothing")[:600])},
+                                                                 last=(last or "nothing")[:600], history=hist, waiting=waiting, claims=claims)},
                  {"role": "user", "content": text}], max_tokens=260)
     if out.get("affected_qty") is not None:
         try:
@@ -281,6 +310,9 @@ def understand(text: str, requests: str, gate: str, last: str, orders: str = "")
             out["affected_qty"] = None
     if out.get("item") and str(out["item"]).lower() not in text.lower():
         out["item"] = None  # only an item the user actually named
+    if out.get("item"):  # "500 bags of cement": the item is cement; the count is a quantity, not part of its name
+        out["item"] = re.sub(r"^\s*(?:about\s+|around\s+)?\d[\d,.]*\s*(?:k\s+)?(?:bags?|units?|nos?|pcs|pieces|tonnes?|tons?|kgs?|boxes?|sets?|bundles?|rolls?|sheets?"
+                             r"|cartons?|packets?|trucks?|truckloads?|loads?|cu\.?\s?m|cubic metres?|sq\.?\s?ft|metres?|meters?)?\s*(?:of\s+)?", "", str(out["item"]), flags=re.I).strip() or None
     try:
         out["confidence"] = float(out.get("confidence") or 0)
     except (TypeError, ValueError):
@@ -321,6 +353,8 @@ whether it was on time, the price if useful, and any problem or complaint on rec
 Copy every number and date exactly as written in the RECORDS; never add a number, date, name or fact that isn't there,
 and never calculate anything (no totals, sums or differences). Earlier chat messages are only context, NOT records: never say
 "according to the records" about something that is only in the chat, and mention a problem, complaint or defect only if the RECORDS list it.
+Answer THE QUESTION ASKED first and directly (e.g. "were any damaged?" -> say whether the records show damage; "which vendor was late?"
+-> name it, or say none was). A record that says "vendor NOT late" means that vendor was not late, whatever else it says.
 If the RECORDS don't answer the question, say so plainly. End with one short, natural offer of help that fits (no promises of later action).
 RECORDS:
 {records}"""
@@ -342,11 +376,125 @@ def recall_answer(text: str, records: str, user: str, org: str, history: Optiona
             log.warning("recall failed: %s", e)
             return None
         problem = re.compile(r"defect|damag|broken|faulty|complain|refund|replac", re.I)
-        if out and len(out) <= 1500 and set(_nums(out)) <= allowed and not PROMISE.search(out) \
-                and not (problem.search(out) and not problem.search(records)):  # no problem the records don't show
+        # no problem the records don't show; if they asked about one, the answer may only say there's none on record
+        unbacked = problem.search(out or "") and not problem.search(records) and not (problem.search(text) and re.search(r"\b(no|not|none|nothing)\b", out or "", re.I))
+        if out and len(out) <= 1500 and set(_nums(out)) <= allowed and not PROMISE.search(out) and not unbacked:
             return out
         log.info("recall answer rejected (numbers not in records: %s)", set(_nums(out or "")) - allowed)
     return None
+
+
+NEGOTIATE = """You are the buyer in a price negotiation for {org} (an Indian company), talking to a supplier's salesperson over chat.
+Read the whole conversation and the facts, judge how this supplier is behaving, and decide our next move like an experienced
+procurement manager would. Negotiations are not mechanical: some suppliers move a lot, some barely, some say "final" early.
+
+FACTS (the only numbers you may use):
+{facts}
+
+CONVERSATION so far (oldest first):
+{conversation}
+
+How to decide:
+- Look at how their price moved (big drops = room left; tiny drops or "best and final" = near their limit).
+- Our offers only go UP from our previous offer and stay BELOW their current price. Meet them partway as they move.
+- Be persistent, like a buyer with a real bulk order, but fair. When they say "can't go lower" / "final" / "best price":
+  if their final is within ~2% of our last offer, or they already met us halfway, or they added something of value (free
+  freight, credit instead of advance, extra warranty), ACCEPT their price graciously; good suppliers are kept by not squeezing
+  every rupee. If the gap is still bigger, make up to TWO more attempts, each with a DIFFERENT concrete reason (the volume in
+  FACTS, repeat orders for our other sites, quick payment, freight included, a small cut to release the PO today).
+- CLOSE (thank them warmly, confirm their price as their final rate, say we'll get back to them on the PO shortly; NEVER say we
+  are comparing offers, evaluating, or will "revert after comparing": that tells them they may lose the order) only when: they refused again after those attempts
+  ("refusals after their final" in FACTS is 2 or more), or the gap to our last offer is under ~1%, or they accepted our offer.
+- If freight is charged separately and we haven't asked, asking to include freight is a good lever.
+- Mention a competing offer ONLY if FACTS has one, with that exact price. Never invent suppliers, prices, deadlines or budgets.
+- Usually 2-5 rounds in total; never more than {max_rounds}. Always say prices "per <unit of sale from FACTS>", never "per unit" if
+  the unit of sale is something else (e.g. per truckload).
+- REPLY TO WHAT THEY ACTUALLY SAID in their last message, like a person would: if they offered to share or absorb freight,
+  acknowledge it (and maybe ask for the rest); if they cite rising costs or demand, answer that; if they said final, respect it
+  or make one clear last offer with a reason to close now; if they accepted something, don't ask again for it.
+- Don't repeat the same lever or sentence you already used in the conversation. Sound natural, not like a form.
+
+Reply with JSON only:
+{{"decision": "counter" or "close",
+ "target_unit_price": our next offer per unit (number) for counter, else null,
+ "ask_freight": true/false,
+ "reason": one short sentence on why, about THIS supplier's actual moves, using only prices that appear above,
+ "message": the message body to send them (2-4 sentences, polite and firm, no greeting line and no signature; it must state the
+            target price for a counter, or their current price for a close; use only numbers from FACTS)}}"""
+
+
+def negotiate(facts: dict[str, Any], conversation: list[dict[str, str]], org: str, max_rounds: int = 6, me: str = "") -> dict[str, Any]:
+    """The model's next move in a negotiation, judged from the whole conversation. {} when it's off or the answer is unusable.
+    The caller validates the price; the message is checked here (numbers from the facts only, no promises, no invented rivals)."""
+    if not available():
+        return {}
+    conv = "\n".join(f"{'US' if m['role'] == 'buyer' else 'SUPPLIER'}: {m['text'][:500]}" for m in conversation[-10:]) or "none"
+    ftxt = "\n".join(f"- {k}: {v}" for k, v in facts.items() if v not in (None, "", []))
+    out = _json([{"role": "system", "content": NEGOTIATE.format(org=org, facts=ftxt, conversation=conv, max_rounds=max_rounds)},
+                 {"role": "user", "content": "Decide our next move."}], max_tokens=380, timeout=60)
+    if out.get("decision") not in ("counter", "close"):
+        return {}
+    try:
+        out["target_unit_price"] = float(str(out["target_unit_price"]).replace(",", "").replace("₹", "")) if out.get("target_unit_price") not in (None, "") else None
+    except (TypeError, ValueError):
+        out["target_unit_price"] = None
+    msg = str(out.get("message") or "").strip()
+    allowed = set(_nums(ftxt)) | set(_nums(conv)) | ({_nums(f"{out['target_unit_price']:.0f}")[0], _nums(f"{out['target_unit_price']:,.0f}")[0]}
+                                                     if out.get("target_unit_price") else set())
+    rival = re.search(r"\b(another|other|competing|competitor|elsewhere|different) (offer|supplier|vendor|quote|quotation)s?\b|\belsewhere\b", msg, re.I)
+    if (not msg or len(msg) > 700 or not set(_nums(msg)) <= allowed or PROMISE.search(msg) or INVENTED.search(msg)
+            or (rival and not facts.get("lowest competing offer (real, from another supplier)"))
+            or re.search(r"^(dear|hi|hello)\b|\b(regards|thanks and regards|warm regards)\b", msg, re.I | re.M)
+            or (me and re.search(rf"\b{re.escape(me)}\b", msg, re.I))):  # addressing ourselves: the roles got mixed up
+        out["message"] = None  # the decision may still be good; the wording comes from the template then
+    reason = re.sub(r"\s+", " ", str(out.get("reason") or "")).strip()
+    out["reason"] = reason if reason and set(_nums(reason)) <= allowed and "%" not in reason else ""  # a reason with made-up figures is dropped
+    return out
+
+
+READ_VENDOR = """A supplier replied in their own words during a price negotiation. Work out their position.
+Their current price: {current} per {unit}. Our last offer: {target} per {unit}.
+Reply with JSON only: {{"kind": one of "accept" (agrees to OUR offer), "revised" (offers a new, lower price),
+ "final" (holds their price / says they can't go lower / gives a bottom price), "decline" (won't supply at all),
+ "other" (a question or something unrelated to price),
+ "price": the per-{unit} price they now stand at, exactly as they wrote it, or null if they wrote no price,
+ "freight_included": true if they say freight / transport / delivery is included or free, false if they say it's extra, else null}}"""
+
+
+def read_vendor_reply(text: str, current: float, target: Optional[float], unit: str) -> dict[str, Any]:
+    """A vendor's free-text reply to our offer ("sorry i cant go below 993"), read as a negotiation move. The price only counts
+    if they actually wrote it; otherwise rules fill in (holding = their current price, accepting = our offer)."""
+    out = {}
+    if available():
+        out = _json([{"role": "system", "content": READ_VENDOR.format(current=f"{current:g}", target=f"{target:g}" if target else "none", unit=unit)},
+                     {"role": "user", "content": text}], max_tokens=80, timeout=45)
+    kind = out.get("kind") if out.get("kind") in ("accept", "revised", "final", "decline", "other") else None
+    written = [float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", text)]
+    try:
+        price = float(str(out.get("price")).replace(",", "").replace("₹", "")) if out.get("price") not in (None, "") else None
+    except (TypeError, ValueError):
+        price = None
+    if price is not None and price not in written:
+        price = None  # only a price they wrote
+    if not kind:  # the model is off or unsure: plain rules
+        if re.search(r"\b(can'?t|cannot|not possible|no way|final|last price|best price|below|lowest|bottom)\b", text, re.I):
+            kind = "final"
+        elif re.search(r"\b(ok|okay|agreed?|accept\w*|done|deal|fine)\b", text, re.I):
+            kind = "accept"
+        elif [w for w in written if 0.5 * current <= w < current]:
+            kind = "revised"
+        else:
+            kind = "other"
+    if price is None:
+        near = [w for w in written if 0.5 * current <= w <= 1.2 * current]
+        price = near[0] if near else None
+    if kind == "revised" and (price is None or price >= current):
+        kind = "final"  # "we can't do better than 993" with no lower number = holding
+    if kind == "final" and (price is None or price > current):
+        price = current
+    if kind == "accept":
+        price = target or price or current
+    return {"kind": kind, "price": price, "freight_included": out.get("freight_included") if isinstance(out.get("freight_included"), bool) else None}
 
 
 PICK_RECORD = """You work out which {what} a procurement manager means, from what they wrote and the conversation so far.
@@ -598,6 +746,11 @@ def queue_polish(m: dict[str, Any], style: dict[str, Any], history: Optional[lis
         _worker.start()
 
 
+# telling a supplier we're shopping their price around, after agreeing it, costs trust
+SHOPPING = re.compile(r"\bcompar\w*\b|\bevaluat\w*|\bother (offers|vendors|suppliers|quotes|quotations)\b|\b(all|the) (offers|quotes|quotations)\b"
+                      r"|\bshop\w* around\b|\brevert\b", re.I)
+
+
 def polish_text(text: str, style: dict[str, Any]) -> Optional[str]:
     role = {"buyer": "The writer is the BUYER (the customer placing enquiries, negotiating and giving orders); the recipient is the SUPPLIER.",
             "vendor": "The writer is the SUPPLIER (quoting, accepting orders, delivering); the recipient is the BUYER, their customer."}.get(style.get("role"), "")
@@ -606,7 +759,7 @@ def polish_text(text: str, style: dict[str, Any]) -> Optional[str]:
                 max_tokens=320, timeout=90)
     out = out.strip().strip('"').strip()
     if not out or len(out) > 2.0 * len(text) + 60 or not numbers_preserved(text, out) or not meaning_preserved(text, out) \
-            or not roles_preserved(text, out, style):
+            or not roles_preserved(text, out, style) or (SHOPPING.search(out) and not SHOPPING.search(text)):
         return None
     return out
 

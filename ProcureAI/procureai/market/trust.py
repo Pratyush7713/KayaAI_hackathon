@@ -16,6 +16,7 @@ subtract points afterwards. The trusted threshold stays at 60.
 
 vendor_rating (1..5) combines the analysed review rating with the factor score:
 0.6 x review rating + 0.4 x factor rating when there are reviews, otherwise the factor rating alone.
+The factor rating uses only factors we have evidence for; unknown factors lower the trust score, not the stars.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ WEIGHTS = {"reviews": 28, "buyer_base": 16, "track_record": 22, "references": 14
 LABEL = {"reviews": "Reviews", "buyer_base": "Buyer base", "track_record": "Our track record", "references": "References (word of mouth)",
          "longevity": "Time in business", "verification": "Registration & certificates", "presence": "Consistent online presence"}
 UNKNOWN = 0.4
+STAR_CENTRE, STAR_PRIOR_W = 0.7, 20  # an ordinary vendor is ~3.8/5; 20 weight-points of evidence count as much as that prior
 
 
 def _years(iso: Optional[str], today: date) -> Optional[float]:
@@ -65,9 +67,9 @@ def order_score(h: dict[str, Any]) -> float:
     elif h["delay_days"] <= 0:
         s = 0.9
     elif h["delay_days"] <= 3:
-        s = 0.55
+        s = 0.65  # a short slip: buyers typically still give ~3.5-4 stars
     elif h["delay_days"] <= 7:
-        s = 0.35
+        s = 0.4
     else:
         s = 0.15
     if h.get("after_deadline"):
@@ -385,12 +387,17 @@ def trust_report(v: dict[str, Any], today: date) -> dict[str, Any]:
     coverage = round(sum(f["weight"] for f in known) / sum(f["weight"] for f in used), 2)
 
     # vendor rating 1..5: review rating blended with the rating implied by the other factors
-    others = [f for f in used if f["key"] != "reviews"]
-    factor_rating = 1 + 4 * max(0.0, sum(f["weight"] * f["score"] for f in others) / sum(f["weight"] for f in others) - penalty / 100)
+    # stars reflect what we KNOW; "we haven't checked" stays in the trust score (sceptical prior) and in coverage,
+    # instead of dragging the star rating to ~2.6 for every unknown
+    # and little evidence is pulled towards an ordinary vendor (STAR_CENTRE), so two good signals can't make a 5/5
+    others = [f for f in used if f["key"] != "reviews" and f["known"]]
+    kw = sum(f["weight"] for f in others)
+    fs = (sum(f["weight"] * f["score"] for f in others) + STAR_PRIOR_W * STAR_CENTRE) / (kw + STAR_PRIOR_W) if others else 0.5
+    factor_rating = 1 + 4 * max(0.0, fs - penalty / 100)
     if review_rating is not None:
         vendor_rating, basis = 0.6 * review_rating + 0.4 * factor_rating, f"{len(reviews)} reviews" + (" + public ratings" if pub else "") + " + trust factors"
     else:
-        vendor_rating, basis = factor_rating, "trust factors (no review text)" if not pub else "public ratings + trust factors"
+        vendor_rating, basis = factor_rating, ("trust factors (no review text)" if others else "no evidence yet (neutral 3/5)") if not pub else "public ratings + trust factors"
         if pub:
             w = 0.5 * min(1.0, (pub.get("count") or 0) / 50)
             vendor_rating = w * pub["value"] + (1 - w) * factor_rating

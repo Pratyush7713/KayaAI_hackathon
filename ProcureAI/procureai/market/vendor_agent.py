@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 import random
 from datetime import datetime, timedelta
 from typing import Any, Optional
@@ -155,7 +156,8 @@ class VendorAgent:
             "delivery_date": state["full_date"],
             "ready_stock": min(int(p["stock"]), qty), "qty_by_required_date": state["q_by"], "full_qty_days": state["full_days"], "full_qty_date": state["full_date"],
             "transit_days": state["transit"], "distance_km": state["km"], "freight_mode": state["mode"],
-            "payment_terms": self.v["payment_terms"], "warranty_months": p["warranty_months"], "validity_days": 15,
+            "payment_terms": state.get("payment_terms") or self.v["payment_terms"], "warranty_months": p["warranty_months"] + state.get("warranty_extra", 0),
+            "validity_days": 15,
             "quoted_at": now.isoformat(), "final": state.get("final", False),
         }
 
@@ -186,11 +188,36 @@ class VendorAgent:
             state["final"] = True
             facts = {"price": cur, "freight_note": freight_note}
             kind, text = "accept", voice.vendor_accept(me, to, tr, facts)
-        elif t >= floor and (cur - t) / cur <= 0.02:
-            state["unit_price"] = _round_price(t)
+        elif t >= floor and (cur - t) / cur <= 0.03 and not state.get("final"):
+            # close to a deal: who gives the last bit depends on the person, as in real life
+            style = self.neg.get("style", "moderate")
+            p_accept = {"flexible": 0.6, "moderate": 0.35, "firm": 0.12}.get(style, 0.35)
+            p_split = {"flexible": 0.25, "moderate": 0.35, "firm": 0.33}.get(style, 0.35)
+            roll = rng.random()
             state["final"] = True
-            facts = {"price": state["unit_price"], "freight_note": freight_note}
-            kind, text = "accept", voice.vendor_accept(me, to, tr, facts)
+            if roll < p_accept:
+                state["unit_price"] = _round_price(t)
+                facts = {"price": state["unit_price"], "freight_note": freight_note}
+                kind, text = "accept", voice.vendor_accept(me, to, tr, facts)
+            elif roll < p_accept + p_split and _round_price((cur + t) / 2) < cur:
+                state["unit_price"] = _round_price(max(floor, (cur + t) / 2))
+                facts = {"price": state["unit_price"], "old": cur, "target": t, "freight_note": freight_note}
+                kind, text = "final_offer", voice.vendor_split(me, to, tr, facts)
+            else:
+                sweet = self._sweetener(rng, state, p)  # holds the price, maybe with something else thrown in
+                facts = {"price": cur, "target": t, "below_cost": False, "freight_note": freight_note, "sweetener": sweet}
+                kind, text = "final_offer", (voice.vendor_hold_sweet(me, to, tr, facts) if sweet else voice.vendor_final(me, to, tr, facts))
+        elif state.get("final"):
+            # asked again after "final": mostly they hold; sometimes a last small cut to close the deal
+            give = rng.random() < {"flexible": 0.5, "moderate": 0.3, "firm": 0.1}.get(self.neg.get("style", "moderate"), 0.3)
+            new = _round_price(max(floor, cur - 0.25 * (cur - max(t, floor)))) if give else cur
+            state["unit_price"] = new
+            facts = {"price": new, "target": t, "below_cost": t < floor, "freight_note": freight_note}
+            kind, text = "final_offer", voice.vendor_final(me, to, tr, facts)
+        elif state["round"] > 1 and self.neg.get("style") == "firm" and rng.random() < 0.35:
+            # a firm seller sometimes doesn't move at all this round
+            facts = {"new": cur, "old": cur, "target": t, "freight_note": freight_note}
+            kind, text = "revised_quotation", voice.vendor_hold(me, to, tr, facts)
         else:
             new = max(floor, cur - self.neg["concession"] * (cur - max(t, floor)))
             new = _round_price(new)
@@ -207,6 +234,29 @@ class VendorAgent:
                 text = voice.vendor_revised(me, to, tr, facts)
         quote = self._quote(p, state, now, revision=state["round"] + 1)
         return self._out(text, {"type": kind, "quote": quote}, delay, kind, facts)
+
+    def _sweetener(self, rng, state, p) -> str:
+        """Instead of the last price cut, something else of value (what Indian suppliers commonly offer)."""
+        if rng.random() < 0.4:
+            return ""
+        opts = []
+        if not state["freight_included"]:
+            opts.append("freight")
+        if re.search(r"advance|before dispatch|against delivery", self.v["payment_terms"], re.I) and not state.get("payment_terms"):
+            opts.append("credit")
+        if not state.get("warranty_extra"):
+            opts.append("warranty")
+        if not opts:
+            return ""
+        k = rng.choice(opts)
+        if k == "freight":
+            state["freight_included"] = True
+            return "freight"
+        if k == "credit":
+            state["payment_terms"] = "30 days credit"
+            return "credit"
+        state["warranty_extra"] = 6
+        return "warranty"
 
     def _capacity(self, msg, state, now):
         rng = _rng(self.v["id"], msg.get("rfq_id"), "cap", msg["required_by"])

@@ -81,6 +81,9 @@ def no_money(text: str) -> str:
     return _MONEY_BITS.sub(" ", text)
 
 
+CHOICE_ONLY = re.compile(r"\s*(?:the\s+)?(?:option|no\.?|number|#)?\s*\d{1,2}\s*(?:st|nd|rd|th)?\s*(?:one|option)?\s*(?:please|pls)?\s*[.!]?\s*", re.I)
+
+
 def bare_quantity(text: str) -> Optional[int]:
     """A lone number in a reply to "how many?" ("plastic ones, 200, for chakan by 20 jan"): dates, ratings, sizes,
     durations, PIN codes and option numbers at the very start are not quantities. Only used while the quantity is missing."""
@@ -89,6 +92,7 @@ def bare_quantity(text: str) -> Optional[int]:
     t = re.sub(r"\b\d+(?:\.\d+)?\s*(?:kv|v|a|ka|kva|w|mm|cm|m|kg|%|sq\.?\s?mm|days?|weeks?|months?|years?|hrs?|hours?|rs|inr|k|lakhs?|cr)\b", " ", t)
     t = re.sub(r"(?:₹|rs\.?|inr)\s*\d[\d,]*", " ", t)
     t = re.sub(r"^\s*(?:option\s*|#)?\d\b(?=\s*[,.)-]?\s*[a-z])", " ", t)  # "2, plastic" = option 2
+    t = re.sub(r"\b\d+\s*(?:st|nd|rd|th)\b", " ", t)  # "1st", "the 2nd one": an option picked, not a count
     nums = [int(x.replace(",", "")) for x in re.findall(r"(?<![\d.])\d[\d,]*(?![\d.])", t)]
     nums = [n for n in nums if 0 < n < 10_000_000 and not (100000 <= n <= 899999 and len(str(n)) == 6)]
     return nums[0] if len(nums) == 1 else None
@@ -126,10 +130,35 @@ _PLAIN = {"some", "the", "a", "an", "few", "many", "any", "more", "new", "our", 
           "k", "about", "around", "approx", "need", "wanted", "require", "procure", "purchase", "us", "me", "with", "to", "i", "we", "x"}
 
 
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+_DATES = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s*(?:of\s+)?{_MONTH}(?:\s*,?\s*\d{{2,4}})?\b|\b{_MONTH}\s*\d{{1,2}}(?:st|nd|rd|th)?(?:\s*,?\s*\d{{2,4}})?\b"
+                    r"|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b", re.I)
+
+
+def no_dates(text: str) -> str:
+    """The text without dates ("by 15 Nov", "Nov 15th", "15/11/2028"): a date is never a quantity."""
+    return _DATES.sub(" ", text)
+
+
+_PACKS = {"bag": "bags", "box": "boxes", "tonne": "tonnes", "ton": "tonnes", "bundle": "bundles", "roll": "rolls", "sheet": "sheets",
+          "carton": "cartons", "packet": "packets", "truckload": "truckloads", "truck": "truckloads", "litre": "litres", "liter": "litres",
+          "metre": "metres", "meter": "metres", "cft": "cu ft", "cum": "cu m", "sqft": "sq ft"}
+
+
+def find_unit(text: str) -> Optional[str]:
+    """The unit the user counts in ("500 bags of cement", "20 tonnes"), when it isn't plain units/pieces."""
+    m = re.search(r"\b\d[\d,.]*\s*k?\s*(bags?|box(?:es)?|tonnes?|tons?|bundles?|rolls?|sheets?|cartons?|packets?|truckloads?|trucks?|litres?|liters?"
+                  r"|metres?|meters?|cft|cu\.?\s?m|sq\.?\s?ft)\b", no_dates(no_money(text)), re.I)
+    if not m:
+        return None
+    w = re.sub(r"[\s.]", "", m.group(1).lower())
+    return _PACKS.get(w) or _PACKS.get(w.rstrip("s")) or _PACKS.get(re.sub(r"es$", "", w)) or w
+
+
 def find_quantity(text: str, ptype: Optional[str]) -> Optional[int]:
-    text = no_money(text)
+    text = no_dates(no_money(text))
     t = re.sub(r"(\d+(?:\.\d+)?)\s*(kv|v|a|ka|kva|w|sq\.?\s?mm|mm2|days?|weeks?|months?|-?way|-?module|-?pole|p|c)\b", " ", text, flags=re.I)
-    pats = [rf"\b{NUM}\s*(?:units?|nos?\.?|pcs|pieces|numbers|sets|metres?|meters?|m\b)",
+    pats = [rf"\b{NUM}\s*(?:units?|nos?\.?|pcs|pieces|numbers|sets|metres?|meters?|m|bags?|boxes|tonnes?|tons?|bundles?|rolls?|sheets?|cartons?|packets?|truckloads?|trucks?|cu\.?\s?m|sq\.?\s?ft|cft|litres?|liters?)\b",
             rf"\b(?:qty|quantity)\s*[:=]?\s*{NUM}",
             rf"\b(?:make it|change (?:it|the quantity|quantity|qty) to|quantity to|qty to|increase to|reduce to)\s+{NUM}",
             rf"\b(?:order|buy|need|want|procure|purchase|require|get)\s+(?:about\s+|around\s+)?{NUM}\b",
@@ -139,12 +168,16 @@ def find_quantity(text: str, ptype: Optional[str]) -> Optional[int]:
         pats.append(rf"\b{NUM}\s+(?:[\w-]+\s+){{0,3}}?(?:{'|'.join(re.escape(a) for a in aliases)})")
         pats.append(rf"\b{NUM}\s+(?:{'|'.join(re.escape(a) for a in aliases)})")
     for p in pats:
-        m = re.search(p, t, re.I)
-        if m:
+        for m in re.finditer(p, t, re.I):
+            if _NEGATED.search(t[max(0, m.start() - 25):m.start()]):
+                continue  # "not 1 unit, 20 trucks" / "instead of 50, make it 500": the number being corrected
             n = parse_number(m.group(1))
             if n and n >= 1:
                 return int(n)
     return None
+
+
+_NEGATED = re.compile(r"(?:\bnot|\bno|\bnt|n't|\binstead of|\brather than|\bnot even|\bfrom)\s*(?:just\s+|only\s+|the\s+)?$", re.I)
 
 
 def find_specs(text: str, ptype: Optional[str]) -> tuple[dict[str, Any], list[str]]:
@@ -303,6 +336,8 @@ def parse_requirement(text: str, now: datetime) -> dict[str, Any]:
     qty = find_quantity(text, ptype)
     if qty:
         out["quantity"] = qty
+        if unit := find_unit(text):
+            out["unit"] = unit
     specs, notes = find_specs(text, ptype)
     if specs:
         out["specs"] = specs

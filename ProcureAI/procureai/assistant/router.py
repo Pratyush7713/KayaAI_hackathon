@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from procureai.assistant import engine, uploads
-from procureai.market import db, evidence, projects
+from procureai.market import db, evidence, online, projects
 from procureai.market.trust import trust_report
 
 router = APIRouter(tags=["kaya"])
@@ -311,9 +311,11 @@ def vendor(vid: str, to_city: Optional[str] = None) -> dict[str, Any]:
     orders = [engine.view_order(o) for o in engine.state()["orders"].values() if o["vendor_id"] == vid]
     card["orders"] = orders
     card["conversations"] = engine.vendor_conversations(vid)
-    card["evidence"] = [{k: e[k] for k in ("id", "added_at", "added_by", "source", "url", "ratings", "reviews", "phones", "address")}
+    card["evidence"] = [{k: e.get(k) for k in ("id", "added_at", "added_by", "source", "url", "ratings", "reviews", "phones", "address", "found_online")}
                         for e in evidence.for_vendor(vid)]
     card["evidence_check"] = v.get("evidence")
+    card["review_lookup"] = online.cache_get("reviews", vid, 7) if v.get("online") else None
+    card["lookup_available"] = bool(v.get("online")) and len(online.sources()) > 1
     card["portal_human"] = engine._human(vid)
     return card
 
@@ -334,6 +336,80 @@ def add_evidence(vid: str, body: EvidenceIn) -> dict[str, Any]:
     tr = engine.vendor_trust(vid)
     return {"entry": {k: e[k] for k in ("id", "source", "ratings", "reviews", "phones", "address")},
             "vendor_rating": tr["vendor_rating"], "rating_basis": tr["rating_basis"], "trust_score": tr["score"]}
+
+
+class LookupIn(BaseModel):
+    actor: Actor
+    vendor_ids: list[str] = Field(default_factory=list, max_length=200)
+    refresh: bool = False
+
+
+def _lookup_one(vid: str, by: str, refresh: bool = False) -> dict[str, Any]:
+    from procureai.assistant import brain
+    v = db.vendor_private(vid)
+    if refresh:
+        online.cache_put("reviews", vid, None)
+    res = online.lookup_reviews(v, chat_json=(lambda m: brain._json(m, max_tokens=900)) if brain.available() else None)
+    added = [e for g in res["found"] if (e := evidence.add_found(vid, g, by))]
+    return res | {"added": [{"source": e["source"], "url": e["url"], "ratings": e["ratings"], "reviews": len(e["reviews"])} for e in added]}
+
+
+def _lookup_guard(vid: str) -> dict[str, Any]:
+    v = db.vendor_private(vid)
+    if not v:
+        raise HTTPException(404, "Unknown vendor")
+    if not v.get("online"):
+        raise HTTPException(422, "This vendor is part of the simulated demo market (made-up business), so there is nothing real to look up. "
+                                 "Online lookup works for vendors KayaAI found on the map or the web.")
+    if len(online.sources()) < 2:
+        raise HTTPException(412, "No search provider is set up. Add a Google Places key (best: Google rating and reviews) or a Brave/Tavily "
+                                 "key in Settings → AI infrastructure. Until then you can paste ratings you find yourself.")
+    return v
+
+
+@router.post("/market/vendors/{vid}/find-reviews")
+def find_reviews(vid: str, body: LookupIn) -> dict[str, Any]:
+    """Look this business up by name and location (Google Places, web listings) and keep matching ratings and reviews."""
+    _lookup_guard(vid)
+    res = _lookup_one(vid, f"KayaAI lookup, asked by {body.actor.name}", body.refresh)
+    tr = engine.vendor_trust(vid)
+    return res | {"vendor_rating": tr["vendor_rating"], "rating_basis": tr["rating_basis"], "trust_score": tr["score"]}
+
+
+_BATCH: dict[str, Any] = {"running": False}
+
+
+@router.post("/market/online/find-reviews")
+def find_reviews_all(body: LookupIn) -> dict[str, Any]:
+    """Look up every online vendor that has no public rating yet (runs in the background; poll the GET)."""
+    import threading
+    if _BATCH.get("running"):
+        return _BATCH
+    if len(online.sources()) < 2:
+        raise HTTPException(412, "No search provider is set up. Add a Google Places, Brave or Tavily key in Settings → AI infrastructure.")
+    ids = body.vendor_ids or [v["id"] for v in online.load()
+                              if not any(e.get("found_online") for e in evidence.for_vendor(v["id"])) or body.refresh]
+    _BATCH.clear()
+    _BATCH.update(running=True, total=len(ids), done=0, with_reviews=0, errors=[], started_by=body.actor.name)
+
+    def run():
+        try:
+            for vid in ids:
+                try:
+                    r = _lookup_one(vid, f"KayaAI lookup, asked by {body.actor.name}", body.refresh)
+                    _BATCH["with_reviews"] += bool(r["added"])
+                except Exception as e:
+                    _BATCH["errors"].append(f"{vid}: {e}")
+                _BATCH["done"] += 1
+        finally:
+            _BATCH["running"] = False
+    threading.Thread(target=run, daemon=True).start()
+    return dict(_BATCH)
+
+
+@router.get("/market/online/find-reviews")
+def find_reviews_status() -> dict[str, Any]:
+    return dict(_BATCH)
 
 
 @router.delete("/market/vendors/{vid}/evidence/{eid}")
@@ -374,6 +450,51 @@ def project(pid: str) -> dict[str, Any]:
         "inquiries": [engine.view_inquiry(i, full=False) for i in sorted(stt["inquiries"], key=lambda x: x["created_at"], reverse=True)],
         "orders": [engine.view_order(o) for o in sorted(stt["order_rows"], key=lambda x: x["placed_at"], reverse=True)],
         "map_url": f"https://www.openstreetmap.org/?mlat={p['lat']}&mlon={p['lon']}#map=15/{p['lat']}/{p['lon']}"} | _past(pid)
+
+
+class ProjectIn(BaseModel):
+    actor: Actor
+    fields: dict[str, Any] = Field(default_factory=dict)
+    force: bool = False
+
+
+PROJECT_EDITORS = ("admin", "procurement_manager", "project_manager")
+
+
+def _project_call(actor: Actor, fn):
+    if actor.role not in PROJECT_EDITORS:
+        raise HTTPException(403, "Only an Admin, Procurement Manager or Project Manager can add or change projects.")
+    try:
+        return fn()
+    except projects.ProjectError as e:
+        raise HTTPException(e.status, str(e))
+
+
+@router.post("/projects")
+def project_create(body: ProjectIn) -> dict[str, Any]:
+    return _project_call(body.actor, lambda: projects.create(body.fields, by=f"{body.actor.name} ({body.actor.role})"))
+
+
+@router.patch("/projects/{pid}")
+def project_update(pid: str, body: ProjectIn) -> dict[str, Any]:
+    if not projects.get(pid):
+        raise HTTPException(404, "Unknown project")
+    if body.actor.role not in PROJECT_EDITORS:
+        raise HTTPException(403, "Only an Admin, Procurement Manager or Project Manager can add or change projects.")
+    new = body.fields.get("status")
+    if new in ("Completed", "On hold") and projects.get(pid)["status"] != new and not body.force:
+        stt = _project_stats(pid)
+        if stt["open_requests"] or stt["deliveries_pending"]:
+            raise HTTPException(409, {"message": f"This site still has {stt['open_requests']} open request(s) and "
+                                                 f"{stt['deliveries_pending']} undelivered order(s). Marking it {new} stops new orders "
+                                                 "for it; open requests and orders already placed are not cancelled.",
+                                      "open_requests": stt["open_requests"], "deliveries_pending": stt["deliveries_pending"]})
+    return _project_call(body.actor, lambda: projects.update(pid, body.fields, by=f"{body.actor.name} ({body.actor.role})"))
+
+
+@router.get("/projects/{pid}/history")
+def project_history_log(pid: str) -> list[dict[str, Any]]:
+    return projects.history(pid)
 
 
 def _past(pid: str) -> dict[str, Any]:

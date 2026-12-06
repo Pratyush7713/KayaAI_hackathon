@@ -3206,6 +3206,1355 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ONL-283468",
+   "name": "Shree Ganesh Timber Depot",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9276594,
+   "lon": 80.1163,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "address": "52, Ramasamy street",
+    "website": null,
+    "person": null,
+    "email": null,
+    "phone": "+91 94444 19775; +91 44 2226 6111"
+   },
+   "payment_terms": "100% advance",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-283468-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 0,
+     "list_price": 1022.0,
+     "floor_price": 897.45,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 6,
+     "supply": {
+      "kind": "restock",
+      "per_month": 2231,
+      "start_lag_days": 5
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-08-16",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 8.2,
+     "concession": 0.5,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "average",
+     "on_time_prob": 0.6,
+     "delay_days": [
+      3,
+      9
+     ],
+     "honesty": 0.6,
+     "damage_rate": 0.012
+    }
+   },
+   "online": {
+    "found_via": "Referral from Kavora Enterprises (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/14098861865",
+    "osm_id": "node/14098861865",
+    "found_at": "2028-10-29T12:28:48.576948+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Shree Ganesh Timber Depot on Referral from Kavora Enterprises (listed on OpenStreetMap). We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T12:28:58.869593+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b91,022 per unit + 18% GST. Stock: nothing ready right now, we'll arrange it; for 10 we need about 11 days to dispatch to Chennai. Payment: 100% advance. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2028-10-29T14:10:58.869593+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-065",
+      "name": "Kavora Enterprises",
+      "relation": "customers",
+      "at": "2028-10-29T12:28:48.576948+00:00"
+     }
+    ],
+    "found_for": [
+     "x_common_fired_brick"
+    ],
+    "first_found_at": "2026-12-06T05:53:48+00:00"
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Manoj Joshi, Kavora Enterprises",
+     "vendor_id": "VND-065",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.906,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Neha Patil",
+     "role": "facilities in-charge",
+     "org": "a CA firm",
+     "area": "Ramasamy street",
+     "via": "Kavora Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.0,
+      "behaviour": 3.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.775,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Neha Patil, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Manoj Joshi mentioned you bought common fired bricks from Shree Ganesh Timber Depot. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Neha Patil (facilities in-charge, a CA firm)",
+       "text": "They kept the date, no follow-up needed; quality was average, a few pieces had finishing issues. They're okay to deal with, a bit slow to respond. They gave a proper GST bill. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Fernandes",
+     "role": "purchase executive",
+     "org": "an architecture studio",
+     "area": "Ramasamy street",
+     "via": "Kavora Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.0,
+      "behaviour": 3.0,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.775,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Gaurav Fernandes, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Manoj Joshi mentioned you bought common fired bricks from Shree Ganesh Timber Depot. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Fernandes (purchase executive, an architecture studio)",
+       "text": "Delivery was on time; quality was average, a few pieces had finishing issues. They're okay to deal with, a bit slow to respond. I'm not sure they're registered, they first offered a bill without GST. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-316F8C",
+   "name": "Rajan Store",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 13.0296657,
+   "lon": 80.2103726,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": "044 2474 8296",
+    "email": null,
+    "website": null,
+    "address": "16/1, Pillaiyar Koil St, West Jafferkhanpet, Chennai, Tamil Nadu 600083"
+   },
+   "payment_terms": "100% advance",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-316F8C-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 421,
+     "list_price": 993.0,
+     "floor_price": 914.12,
+     "moq": 25,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 435,
+      "start_lag_days": 9
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2020-11-11",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 7.8,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/8108595003",
+    "osm_id": "node/8108595003",
+    "found_at": "2026-12-06T05:53:48+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "wholesale brick seller"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Rajan Store on OpenStreetMap. We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T14:06:28.335039+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b9993 per unit + 18% GST. Stock: 421 ready; for 10 we need about 7 days to dispatch to Chennai. Payment: 100% advance. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2028-10-29T15:06:28.335039+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-6CBB94",
+   "name": "Anita Distributors (Fevicol)",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9197703,
+   "lon": 80.0843167,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": "M.G.R. Street"
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-6CBB94-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 115,
+     "list_price": 1240.0,
+     "floor_price": 1058.91,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 5,
+     "supply": {
+      "kind": "restock",
+      "per_month": 2422,
+      "start_lag_days": 10
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2025-02-04",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 2.2,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/12556158401",
+    "osm_id": "node/12556158401",
+    "found_at": "2026-12-06T05:53:48+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "wholesale distributor of bricks"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Anita Distributors (Fevicol) on OpenStreetMap. We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T14:06:28.364050+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b91,240 per unit + 18% GST. Stock: 115 ready; for 10 we need about 5 days to dispatch to Chennai. Payment: 100% against delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2028-10-29T16:41:28.364050+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-C555AB",
+   "name": "Vasanth & co shop",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9284198,
+   "lon": 80.1155617,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "address": null,
+    "website": null,
+    "person": null,
+    "email": null,
+    "phone": null
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-C555AB-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 330,
+     "list_price": 1067.0,
+     "floor_price": 974.95,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3700,
+      "start_lag_days": 8
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2017-12-17",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 5.3,
+     "concession": 0.5,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "full"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "Referral from Kavora Enterprises (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/5289037665",
+    "osm_id": "node/5289037665",
+    "found_at": "2028-10-29T12:28:48.576948+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Vasanth & co shop on Referral from Kavora Enterprises (listed on OpenStreetMap). We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T12:28:59.137899+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b91,067 per unit + 18% GST. Stock: 330 ready; for 10 we need about 7 days to dispatch to Chennai. Payment: 30% advance, 70% on delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2028-10-29T12:51:59.137899+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-065",
+      "name": "Kavora Enterprises",
+      "relation": "customers",
+      "at": "2028-10-29T12:28:48.576948+00:00"
+     },
+     {
+      "vendor_id": "VND-002",
+      "name": "Mehtrix Power Products",
+      "relation": "customers",
+      "at": "2028-10-29T12:28:48.576948+00:00"
+     }
+    ],
+    "found_for": [
+     "x_common_fired_brick"
+    ],
+    "first_found_at": "2026-12-06T05:53:48+00:00"
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Manoj Joshi, Kavora Enterprises",
+     "vendor_id": "VND-065",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.925,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Meera Kulkarni",
+     "role": "facilities in-charge",
+     "org": "a school office",
+     "area": "the same area",
+     "via": "Kavora Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 5.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.925,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Meera Kulkarni, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Manoj Joshi mentioned you bought common fired bricks from Vasanth & co shop. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Meera Kulkarni (facilities in-charge, a school office)",
+       "text": "They kept the date, no follow-up needed; quality is decent for the price. The owner is very cooperative. They're a registered firm, GST invoice was given. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Meera Patil",
+     "role": "proprietor",
+     "org": "a logistics office",
+     "area": "the same area",
+     "via": "Kavora Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 3.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Meera Patil. Manoj Joshi gave me your name. We're considering Vasanth & co shop for common fired bricks; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Meera Patil (proprietor, a logistics office)",
+       "text": "They kept the date, no follow-up needed; quality is decent for the price. They're okay to deal with, a bit slow to respond. They gave a proper GST bill. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "referrer",
+     "name": "Simran Sharma, Mehtrix Power Products",
+     "vendor_id": "VND-002",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.5,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Priya Menon",
+     "role": "operations manager",
+     "org": "a logistics office",
+     "area": "the same area",
+     "via": "Mehtrix Power Products",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.906,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Priya Menon. Simran Sharma gave me your name. We're considering Vasanth & co shop for common fired bricks; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Priya Menon (operations manager, a logistics office)",
+       "text": "They delivered on the date they gave; quality is decent for the price. The owner is very cooperative. They gave a proper GST bill. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-89BA49",
+   "name": "Sri Dhanalakshmi Timber Depot",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9284259,
+   "lon": 80.1168627,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-89BA49-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 0,
+     "list_price": 1169.0,
+     "floor_price": 1056.68,
+     "moq": 25,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 4,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3239,
+      "start_lag_days": 14
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-08-16",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 8.7,
+     "concession": 0.5,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/14098844543",
+    "osm_id": "node/14098844543",
+    "found_at": "2026-12-06T05:53:48+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "unclear",
+     "reason": "timber depot, not bricks"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Sri Dhanalakshmi Timber Depot on OpenStreetMap. We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T14:06:28.417952+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b91,169 per unit + 18% GST. Stock: nothing ready right now, we'll arrange it; for 10 we need about 18 days to dispatch to Chennai. Payment: 100% against delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2028-10-29T16:57:28.417952+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-A57F0B",
+   "name": "Sri Saraswathi Timbers",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9544725,
+   "lon": 80.1609062,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "50% advance, 50% before dispatch",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-A57F0B-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 332,
+     "list_price": 1059.0,
+     "floor_price": 946.56,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 2,
+     "supply": {
+      "kind": "restock",
+      "per_month": 1411,
+      "start_lag_days": 8
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-07-11",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 7.3,
+     "concession": 0.5,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/way/1537446412",
+    "osm_id": "way/1537446412",
+    "found_at": "2026-12-06T05:53:48+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "unclear",
+     "reason": "timber trade, not bricks"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Sri Saraswathi Timbers on OpenStreetMap. We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T14:06:28.444559+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b91,059 per unit + 18% GST. Stock: 332 ready; for 10 we need about 2 days to dispatch to Chennai. Payment: 50% advance, 50% before dispatch. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2028-10-29T17:30:28.444559+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-5B00BE",
+   "name": "Sakthivel Traders",
+   "type": "dealer",
+   "city": "Chennai",
+   "state": "Tamil Nadu",
+   "lat": 12.9794638,
+   "lon": 80.2006658,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": "265/4, Inner Ring Road, Chennai, 600088"
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_common_fired_brick"
+   ],
+   "products": [
+    {
+     "sku": "WEB-5B00BE-X_COMM",
+     "type": "x_common_fired_brick",
+     "name": "Common fired brick",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 2.5,
+     "hsn": "3206",
+     "gst_pct": 18,
+     "stock": 110,
+     "list_price": 1026.0,
+     "floor_price": 951.33,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 2,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3425,
+      "start_lag_days": 5
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2021-04-22",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 8.7,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "average",
+     "on_time_prob": 0.6,
+     "delay_days": [
+      3,
+      9
+     ],
+     "honesty": 0.6,
+     "damage_rate": 0.012
+    }
+   },
+   "online": {
+    "found_via": "Referral from Kavana Power Products (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/8653966794",
+    "osm_id": "node/8653966794",
+    "found_at": "2028-10-29T12:28:48.576948+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Sakthivel Traders on Referral from Kavana Power Products (listed on OpenStreetMap). We need common fired brick for a site in Chennai. Could you tell me do you deal in common fired brick, your rate for about 10 units, how many you can give from ready stock, dispatch time to Chennai, payment terms and whether you give a GST invoice?",
+      "at": "2028-10-29T12:40:30.195105+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b91,026 per unit + 18% GST. Stock: 110 ready; for 10 we need about 2 days to dispatch to Chennai. Payment: 100% against delivery. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2028-10-29T13:25:30.195105+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-012",
+      "name": "Kavana Power Products",
+      "relation": "bought",
+      "at": "2028-10-29T12:28:48.576948+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Neha Chopra, Kavana Power Products",
+     "vendor_id": "VND-012",
+     "relation": "bought",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.0,
+      "behaviour": 4.5,
+      "extra_money": true,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.631,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Sunil Fernandes",
+     "role": "partner",
+     "org": "a coaching centre",
+     "area": "Inner Ring Road",
+     "via": "Kavana Power Products",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.5,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2028-10-29T12:28:48.576948+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Sunil Fernandes. Neha Chopra gave me your name. We're considering Sakthivel Traders for common fired bricks; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Sunil Fernandes (partner, a coaching centre)",
+       "text": "Delivery was on time; quality is decent for the price. They are polite and reply on WhatsApp. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
   }
  ]
 }

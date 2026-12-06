@@ -9,6 +9,7 @@ import pytest
 from procureai.assistant import brain, engine, parse
 from procureai.market import db, learned, online
 
+REAL_NEGOTIATE = brain.negotiate
 PM = {"name": "Arjun Rao", "role": "procurement_manager", "email": "pm@test"}
 ENG = {"name": "Site Engineer", "role": "site_engineer", "email": "pm@test"}
 
@@ -20,6 +21,7 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "_state", None)
     monkeypatch.setattr(brain, "ENABLED", False)  # deterministic: no LLM in tests
     monkeypatch.setattr(brain, "understand", lambda *a, **k: {})
+    monkeypatch.setattr(brain, "negotiate", lambda *a, **k: {})  # the fixed schedule, unless a test supplies the model's move
     monkeypatch.setattr(engine, "ASK_SOURCING", False)  # older flows; the sourcing question has its own tests
     monkeypatch.setattr(learned, "FILE", tmp_path / "learned.json")
     learned.reset_cache()
@@ -330,7 +332,7 @@ def test_trust_factors_rate_vendors_without_reviews():
     base = {"id": "X", "name": "Shop", "type": "dealer", "reviews": [], "history": [], "flags": [], "certifications": [], "products": [],
             "established": None, "gst_verified": None, "online": {"supplier_check": None}}
     bare = trust_report(dict(base), date(2026, 12, 1))
-    assert bare["rating_basis"].startswith("trust factors") and bare["coverage"] == 0
+    assert bare["rating_basis"].startswith("no evidence yet") and bare["vendor_rating"] == 3.0 and bare["coverage"] == 0
     assert all(f["score"] == 0.4 for f in bare["factors"] if f["applicable"]), "unknown = slightly sceptical, not neutral"
     good = trust_report(dict(base, public_rating={"value": 4.6, "count": 240, "best": 5},
                              signals={"domain": {"domain": "x.in", "registered": "2009-03-01"}, "osm_since": "2015-06-01", "https": True,
@@ -1235,4 +1237,332 @@ def test_recall_does_not_ask_when_the_site_is_named():
 def test_a_po_placed_after_the_needed_by_date_is_not_the_vendors_delay():
     _, o = _delivered_order()
     o["required_by"] = "2020-01-01T00:00:00+00:00"
-    assert "not the vendor's delivery" in engine._timeliness(o) and "days late" not in engine._timeliness(o)
+    assert "vendor NOT late" in engine._timeliness(o) and "days late" not in engine._timeliness(o)
+
+
+@pytest.mark.parametrize("text,qty", [("by 15 Nov", None), ("need it by 15 November", None), ("20000 nos by 15 Nov", 20000),
+                                      ("200 units by 3rd Dec 2028", 200), ("by 15/11/2028", None), ("500 bags of cement", 500)])
+def test_a_date_is_never_a_quantity(text, qty):
+    from datetime import datetime, timezone
+    assert parse.parse_requirement(text, datetime(2028, 10, 8, tzinfo=timezone.utc)).get("quantity") == qty
+
+
+def test_the_users_counting_unit_is_kept():
+    assert parse.find_unit("500 bags of cement") == "bags" and parse.find_unit("20 tonnes of steel") == "tonnes"
+    assert parse.find_unit("40 chairs") is None and parse.find_unit("by 15 Nov") is None
+
+
+def test_a_different_item_is_not_the_open_requests_item():
+    assert engine._same_thing("switches", "switch") and not engine._same_thing("bricks", "switch")
+
+
+def _quoted(monkeypatch, moves):
+    """A request out for quotation, with the model's negotiation moves scripted (a function of the facts it's given)."""
+    seen = []
+    def fake(facts, conv, org, cap, **k):
+        seen.append((facts, conv))
+        return moves(facts)
+    monkeypatch.setattr(brain, "available", lambda: True)
+    monkeypatch.setattr(brain, "negotiate", fake)
+    monkeypatch.setattr(brain, "understand", lambda *a, **k: {})
+    monkeypatch.setattr(brain, "interpret", lambda *a, **k: {})
+    monkeypatch.setattr(brain, "converse", lambda *a, **k: "ok")
+    monkeypatch.setattr(brain, "queue_polish", lambda *a, **k: None)
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    say("yes")
+    ff(1.5)
+    return last_inquiry(), seen
+
+
+def _price(facts):
+    return float(facts["their current price per unit"].replace("₹", "").replace(",", ""))
+
+
+def test_negotiation_follows_the_models_reading_of_the_conversation(monkeypatch):
+    def moves(f):
+        p = _price(f)
+        if f["rounds we have countered so far"] >= 2:
+            return {"decision": "close", "target_unit_price": None, "reason": "they barely moved", "message": None}
+        return {"decision": "counter", "target_unit_price": round(p * 0.96), "ask_freight": False, "reason": "they have room",
+                "message": f"Thanks. Given the volume, could you do Rs {round(p * 0.96)} per unit? We can confirm quickly."}
+    inq, seen = _quoted(monkeypatch, moves)
+    assert seen, "the model was asked"
+    facts, conv = seen[0]
+    assert "their current price per unit" in facts and any(m["role"] == "vendor" for m in conv), "it sees the facts and the conversation"
+    th = next(th for th in inq["threads"].values() if th["buyer_rounds"])
+    ours = [m for m in th["messages"] if m["from"] == "buyer" and m.get("kind") == "counter_offer"]
+    assert ours[0]["data"]["by"] == "qwen" and ours[0]["data"]["reason"] == "they have room"
+    assert str(int(ours[0]["data"]["target_unit_price"])) in ours[0]["text"]
+    ff(3)
+    assert all(t_["buyer_rounds"] <= 2 for t_ in inq["threads"].values()), "it closed when the model said so"
+
+
+def test_an_unusable_model_price_never_goes_to_the_vendor(monkeypatch):
+    # an offer far below their price (an insult) or above it is rejected; the fixed schedule is used for that round
+    inq, seen = _quoted(monkeypatch, lambda f: {"decision": "counter", "target_unit_price": _price(f) * 0.5, "reason": "x", "message": "Rs 1 please"})
+    for th in inq["threads"].values():
+        for m in th["messages"]:
+            if m["from"] == "buyer" and m.get("kind") == "counter_offer":
+                assert m["data"]["target_unit_price"] >= 0.8 * th["opening_unit_price"]
+                assert m["data"].get("by") != "qwen"
+
+
+def test_brain_negotiate_drops_a_message_with_numbers_not_in_the_facts(monkeypatch):
+    monkeypatch.setattr(brain, "available", lambda: True)
+    monkeypatch.setattr(brain, "_json", lambda *a, **k: {"decision": "counter", "target_unit_price": 3550,
+                                                         "message": "Another supplier gave us 3,100. Can you do 3,550?"})
+    mv = REAL_NEGOTIATE({"their current price per unit": "₹3,700"}, [{"role": "vendor", "text": "Our price is 3,700."}], "Org")
+    assert mv["decision"] == "counter" and mv["target_unit_price"] == 3550 and mv["message"] is None
+    monkeypatch.setattr(brain, "_json", lambda *a, **k: {"decision": "counter", "target_unit_price": 3550,
+                                                         "message": "You came down to 3,700, thank you. Could you do 3,550 per unit?"})
+    assert REAL_NEGOTIATE({"their current price per unit": "₹3,700"}, [{"role": "vendor", "text": "Our price is 3,700."}], "Org")["message"]
+
+
+@pytest.mark.parametrize("text,kind,price", [("sorry i cant go below 993", "final", 993), ("no sir, 993 is the lowest", "final", 993),
+                                             ("ok 985 last, not below that", "final", 985), ("ok done, agreed", "accept", 950),
+                                             ("we can do 975", "revised", 975), ("when do you need it?", "other", None)])
+def test_a_vendors_own_words_are_read_as_a_negotiation_move(text, kind, price):
+    mv = brain.read_vendor_reply(text, 993, 950, "truckload")  # model off in tests: the rules alone
+    assert mv["kind"] == kind and mv["price"] == price
+
+
+def test_a_person_answering_for_a_vendor_in_plain_words_keeps_the_negotiation_going(monkeypatch):
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    inq = last_inquiry()
+    vid = inq["gates"][inq["gate"]]["data"]["vendor_ids"][0]
+    engine.set_portal_mode(vid, True, PM)
+    say("yes")
+    th = inq["threads"][vid]
+    engine.portal_reply(vid, inq["id"], "quotation", "", {"unit_price": 993, "freight": 988}, PM)
+    assert th["buyer_rounds"] == 1 and th["awaiting"]["type"] == "counter_offer"
+    engine.portal_reply(vid, inq["id"], "message", "sorry i cant go below 993", {}, PM)
+    assert th["quotes"][-1]["unit_price"] == 993 and th["quotes"][-1]["final"]  # read as their final price, not left hanging
+    assert th["messages"][-1]["from"] in ("buyer", "vendor") and th["status"] in ("final", "negotiating")
+
+
+def test_our_offer_never_drops_below_our_own_last_offer():
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    say("yes")
+    ff(1.5)
+    inq = last_inquiry()
+    th = next(t_ for t_ in inq["threads"].values() if t_["quotes"])
+    q = dict(th["quotes"][-1], unit_price=596.0)
+    th["quotes"].append(q)
+    th["last_target"], th["buyer_rounds"] = 590.0, 2
+    th["messages"].append({"from": "vendor", "kind": "final_offer", "text": "we'll split the difference. 596 final", "at": th["messages"][-1]["at"]})
+    n = len(th["messages"])
+    engine._negotiate(inq, th, engine.now())  # the fixed schedule (model off)
+    offers = [m["data"]["target_unit_price"] for m in th["messages"][n:] if (m.get("data") or {}).get("target_unit_price")]
+    assert all(o >= 590 for o in offers) and th["status"] == "final", (offers, th["status"])  # within 2% of a final: accept theirs
+
+
+# ── projects: add, change status, and the checks at order approval ──────────
+
+@pytest.fixture
+def proj(tmp_path, monkeypatch):
+    from procureai.market import projects
+    monkeypatch.setattr(projects, "OVERLAY", tmp_path / "projects_overlay.json")
+    projects._load.cache_clear()
+    yield projects
+    projects._load.cache_clear()
+
+
+def _api():
+    from fastapi.testclient import TestClient
+    from procureai.backend.main import app
+    return TestClient(app)
+
+
+def test_project_create_validates_and_never_touches_the_data_file(proj):
+    before = proj.FILE.read_text()
+    with pytest.raises(proj.ProjectError):
+        proj.create({"name": "X", "city": "Atlantis", "address": "a", "pincode": "411057", "site_manager": "m"}, by="t")
+    with pytest.raises(proj.ProjectError):
+        proj.create({"name": "X", "city": "Pune", "address": "a", "pincode": "12", "site_manager": "m"}, by="t")
+    p = proj.create({"name": "Baner Tower", "city": "Pune", "address": "Plot 4, Baner", "pincode": "411045", "site_manager": "Ravi 98xxxx",
+                     "budget_inr": "5,00,000", "packages": "Civil, MEP"}, by="Arjun (procurement_manager)")
+    assert p["id"].startswith("PRJ-PUN-") and p["status"] == "Planned" and p["location_approx"] and p["packages"] == ["Civil", "MEP"]
+    assert p["budget_inr"] == 500000
+    assert proj.get(p["id"])["name"] == "Baner Tower"
+    with pytest.raises(proj.ProjectError):  # duplicate name
+        proj.create({"name": "baner tower", "city": "Pune", "address": "a", "pincode": "411045", "site_manager": "m"}, by="t")
+    assert proj.FILE.read_text() == before
+    assert proj.history(p["id"])[0]["change"] == "created"
+
+
+def test_completed_status_sets_progress_and_blocks_new_orders(proj):
+    pid = "PRJ-PUN-01"
+    p = proj.update(pid, {"status": "Completed"}, by="t")
+    assert p["status"] == "Completed" and p["progress_pct"] == 100
+    assert pid not in [x["id"] for x in proj.active()]
+    msgs = say("need 200 office chairs for Hinjewadi DC by next month")
+    txt = "\n".join(m["text"] for m in msgs[-2:])
+    assert "Completed" in txt and "can't go there" in txt
+    assert last_inquiry()["draft"].get("site") != pid
+
+
+def test_api_project_roles_and_completed_guard(proj):
+    c = _api()
+    eng = {"actor": ENG, "fields": {"status": "On hold"}}
+    assert c.patch("/projects/PRJ-PUN-01", json=eng).status_code == 403
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")  # an open request for the site
+    r = c.patch("/projects/PRJ-PUN-01", json={"actor": PM, "fields": {"status": "Completed"}})
+    assert r.status_code == 409 and "open request" in r.json()["detail"]["message"]
+    r = c.patch("/projects/PRJ-PUN-01", json={"actor": PM, "fields": {"status": "Completed"}, "force": True})
+    assert r.status_code == 200 and r.json()["status"] == "Completed"
+    assert c.get("/projects/PRJ-PUN-01/history").json()[-1]["by"].startswith("Arjun")
+    r = c.post("/projects", json={"actor": PM, "fields": {"name": "Y", "city": "Pune", "address": "a", "pincode": "411045", "site_manager": "m",
+                                                          "start": "2027-05-01", "end": "2027-01-01"}})
+    assert r.status_code == 422
+
+
+def _to_order_gate():
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    say("yes")
+    ff(8)
+    inq = last_inquiry()
+    assert inq["gates"][inq["gate"]]["type"] == "place_order"
+    return inq
+
+
+def test_plan_shows_site_budget_impact(proj):
+    inq = _to_order_gate()
+    plan_msg = next(m for m in reversed(engine.chat_view(PM["email"])["messages"]) if (m.get("card") or {}).get("type") == "plan")
+    assert "Budget, Hinjewadi DC" in plan_msg["text"]
+
+
+def test_no_po_for_a_site_closed_after_the_plan(proj):
+    inq = _to_order_gate()
+    proj.update("PRJ-PUN-01", {"status": "On hold"}, by="t")
+    msgs = say("yes")
+    assert not inq["order_ids"] and "On hold" in msgs[-1]["text"]
+    proj.update("PRJ-PUN-01", {"status": "Running"}, by="t")
+    say("yes")
+    assert inq["order_ids"]
+
+
+def test_expired_quote_is_reconfirmed_before_the_po(proj):
+    inq = _to_order_gate()
+    ff(20)  # approval sat for weeks: offers are past their 15-day validity
+    msgs = say("yes")
+    assert not inq["order_ids"] and "validity" in msgs[-1]["text"]
+    assert any(m["kind"] == "capacity_query" and "validity" in m["text"] for th in inq["threads"].values() for m in th["messages"])
+    ff(3)  # vendors reconfirm in writing, a fresh plan comes back
+    assert inq["gates"][inq["gate"]]["type"] == "place_order" and inq["gates"][inq["gate"]]["status"] == "pending"
+    say("yes")
+    assert inq["order_ids"]
+
+
+def test_blocked_site_options_are_not_called_local_when_they_are_elsewhere(proj):
+    msgs = say("need 40 office chairs for the Noida office by next month")  # Noida office is Completed in the data
+    txt = msgs[-1]["text"]
+    assert "Completed" in txt and "in Noida**" not in txt and "running or planned" in txt
+
+
+def test_vendor_ratings_are_realistic_and_track_buyers_stars():
+    """Analysed review ratings stay close to what buyers gave; the database's ratings sit where real B2B ratings do."""
+    import statistics
+    rs, diffs = [], []
+    for v in db.vendors_private():
+        tr = engine.vendor_trust(v["id"])
+        rs.append(tr["vendor_rating"])
+        ra = tr["review_analysis"]
+        if ra["stated_avg"] and ra["rating"]:
+            diffs.append(ra["rating"] - ra["stated_avg"])
+        if v.get("blacklisted"):
+            assert tr["vendor_rating"] == 1.0
+    assert abs(statistics.mean(diffs)) < 0.2
+    assert 3.5 <= statistics.median(rs) <= 4.2 and max(rs) < 5.0
+
+
+def test_thin_evidence_cannot_make_a_perfect_rating():
+    from datetime import date
+    from procureai.market.trust import trust_report
+    v = {"id": "X", "name": "Shop", "type": "dealer", "reviews": [], "history": [], "flags": [], "certifications": [], "products": [],
+         "established": 1990, "gst_verified": None, "online": {"supplier_check": None},
+         "signals": {"https": True, "phone_consistent": True, "email_on_own_domain": True, "physical_address": True}}
+    assert trust_report(v, date(2026, 12, 1))["vendor_rating"] <= 4.4
+
+
+# ── reviews for map-found businesses: looked up by name + location, only exact matches kept ──
+
+def _osm_vendor(**k):
+    base = {"id": "ONL-TEST01", "name": "Sharma Electricals", "city": "Pune", "lat": 18.5913, "lon": 73.7389, "categories": ["led_panel"],
+            "contact": {"phone": "+91 98220 11111", "address": "Hinjewadi, Pune"}, "online": {"found_via": "OpenStreetMap", "location_approx": False}}
+    return base | k
+
+
+def test_same_name_needs_the_distinctive_words():
+    assert online.same_name("Sharma Electricals", "Sharma Electricals - Justdial")
+    assert online.same_name("Sharma Electricals Pvt Ltd", "SHARMA ELECTRICALS, Hinjewadi")
+    assert not online.same_name("Sharma Electricals", "Sharma Furniture House")
+    assert not online.same_name("Wood Arcade", "Arcade Mall Pune")
+
+
+def test_lookup_keeps_only_the_same_place(monkeypatch):
+    from procureai.market import search_keys
+    monkeypatch.setattr(search_keys, "get", lambda k: "x" if k == "google_places" else None)
+    places = [
+        {"name": "Sharma Electricals", "lat": 18.70, "lon": 73.90, "rating": {"value": 2.1, "count": 9}, "reviews": [], "source_url": "far"},   # ~20 km: another one
+        {"name": "Sharma Furniture", "lat": 18.5913, "lon": 73.7389, "rating": {"value": 4.9, "count": 300}, "reviews": [], "source_url": "x"},
+        {"name": "Sharma Electricals", "lat": 18.5920, "lon": 73.7395, "rating": {"value": 4.3, "count": 87}, "phone": "+91 98220 11111",
+         "reviews": [{"text": "Good stock of LED panels, quick billing.", "rating": 5, "by": "A", "date": "2026-10-01"}], "source_url": "https://maps.google.com/?cid=1"},
+    ]
+    monkeypatch.setattr(online, "places_search", lambda *a, **k: places)
+    res = online.lookup_reviews(_osm_vendor())
+    assert len(res["found"]) == 1 and res["found"][0]["ratings"][0]["value"] == 4.3 and res["found"][0]["url"].endswith("cid=1")
+    assert any("km away" in s for s in res["skipped"]) and any("different name" in s for s in res["skipped"])
+
+
+def test_found_reviews_count_in_the_rating_and_a_removed_match_stays_removed(monkeypatch):
+    from procureai.market import evidence
+    from datetime import date
+    from procureai.market.trust import trust_report
+    v = _osm_vendor(type="dealer", reviews=[], history=[], flags=[], certifications=[], products=[], established=None, gst_verified=None)
+    before = trust_report(evidence.apply(dict(v)), date(2026, 12, 1))
+    g = {"source": "Google Maps", "url": "https://maps.google.com/?cid=1", "ratings": [{"source": "Google", "value": 4.4, "best": 5, "count": 120}],
+         "reviews": [{"text": "Genuine products and fair rates, delivered to site on time.", "rating": 5, "by": "B", "date": "2026-11-02"}]}
+    e = evidence.add_found(v["id"], g, "KayaAI (online lookup)")
+    after = trust_report(evidence.apply(dict(v)), date(2026, 12, 1))
+    assert after["vendor_rating"] > before["vendor_rating"] and "public ratings" in after["rating_basis"]
+    rv = evidence.apply(dict(v))["reviews"][0]
+    assert rv["found_online"] and not rv["pasted"]
+    evidence.remove(v["id"], e["id"])  # a person says: that's not this business
+    assert evidence.add_found(v["id"], g, "KayaAI (online lookup)") is None
+
+
+def test_lookup_refuses_made_up_database_vendors():
+    r = _api().post("/market/vendors/VND-001/find-reviews", json={"actor": PM})
+    assert r.status_code == 422 and "simulated" in r.json()["detail"]
+
+
+def test_picking_a_type_is_not_a_quantity_and_a_correction_fixes_the_same_request(monkeypatch):
+    monkeypatch.setattr(brain, "available", lambda: True)
+    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs"})
+    monkeypatch.setattr(brain, "identify_item", lambda text, w, c, specific=False: {**BULB, "name": "bulb", "is_generic": not specific})
+    monkeypatch.setattr(brain, "item_options", lambda w: [
+        {"name": "LED bulb", "spec": "9 W, B22 base, 6500 K", "use": "offices"}, {"name": "CFL bulb", "spec": "15 W, B22", "use": "old fittings"}])
+    say("i want to order bulbs")
+    inq = last_inquiry()
+    say("1st")
+    assert inq["draft"]["product_type"] and not inq["draft"].get("quantity"), "the option number is not a quantity"
+    # the model may call the correction a new purchase; it fixes the request being set up instead
+    monkeypatch.setattr(brain, "understand", lambda *a, **k: {"intent": "new_requirement", "item": "bulb", "confidence": 0.9})
+    n = len(engine.state()["inquiries"])
+    say("not 1 unit, i want 20 boxes of bulbs")
+    assert len(engine.state()["inquiries"]) == n and inq["draft"]["quantity"] == 20
+
+
+@pytest.mark.parametrize("text,qty", [("not 1 unit, i want 20 trucks of brick", 20), ("instead of 50 make it 500 bags", 500),
+                                      ("no 100 units, 300 units", 300), ("i need 500 bags of cement", 500)])
+def test_the_corrected_number_is_not_the_quantity(text, qty):
+    assert parse.find_quantity(text, None) == qty
+
+
+def test_ordinal_choice_is_not_a_bare_quantity():
+    assert parse.bare_quantity("1st") is None and parse.bare_quantity("the 2nd one") is None and parse.bare_quantity("200") == 200

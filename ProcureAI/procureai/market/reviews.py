@@ -181,15 +181,23 @@ def analyse(reviews: list[dict[str, Any]], today: Optional[date] = None,
     flags: dict[str, dict[str, Any]] = {}
     days_late, extra_rs, labelled_by_llm = [], [], 0
     rows = []
+
+    def _age(r: dict[str, Any]) -> int:
+        try:
+            return max(0, (today - date.fromisoformat(r["date"][:10])).days)
+        except Exception:
+            return 365
+
+    newest = min((_age(r) for r in reviews), default=0)
     for r in reviews:
         res = analyse_review(r.get("text", ""), llm)
         labelled_by_llm += any(x.get("by") == "llm" for x in res["aspects"].values())
-        try:
-            age = max(0, (today - date.fromisoformat(r["date"][:10])).days)
-        except Exception:
-            age = 365
-        w = 0.5 ** (age / 365)  # a review loses half its weight each year
-        sev = max((f["severity"] for f in res["flags"]), default=1.0)
+        # recency sets how much a review counts against the vendor's OTHER reviews (half per year older than the newest);
+        # it must not shrink the total evidence, or a vendor whose reviews are all a year old is dragged to the neutral prior
+        w = 0.5 ** ((_age(r) - newest) / 365)
+        # serious misconduct (counterfeit, lost advance, extra money) outweighs praise; routine problems (transit damage,
+        # paperwork) count like any other complaint, as they do in the stars buyers give
+        sev = max((f["severity"] for f in res["flags"] if f["severity"] >= 2), default=1.0)
         for a, x in res["aspects"].items():
             p = per[a]
             p["pos" if x["polarity"] > 0 else "neg"] += 1
@@ -210,13 +218,18 @@ def analyse(reviews: list[dict[str, Any]], today: Optional[date] = None,
                 extra_rs.append(float((m.group(1) or m.group(2)).replace(",", "")))
         rows.append({"id": r.get("id"), "aspects": {a: x["polarity"] for a, x in res["aspects"].items()}, "flags": [f["code"] for f in res["flags"]]})
 
-    PRIOR = 0.8  # thin evidence is pulled towards a neutral 3/5
+    # thin evidence on one aspect is pulled towards how this vendor's reviews read overall (not towards a flat 3/5:
+    # "packaging mentioned once" isn't evidence that packaging is mediocre); the overall tone itself is pulled
+    # towards neutral by the same prior, so a vendor with two reviews still can't look perfect
+    PRIOR = 0.8
+    tot_w, tot_p = sum(p["w_sum"] for p in per.values()), sum(p["w_pol"] for p in per.values())
+    centre = tot_p / (tot_w + PRIOR) if tot_w else 0.0
     aspects = {}
     for a, p in per.items():
         n = p["pos"] + p["neg"]
         if not n:
             continue
-        s = p["w_pol"] / (p["w_sum"] + PRIOR)
+        s = (p["w_pol"] + PRIOR * centre) / (p["w_sum"] + PRIOR)
         aspects[a] = {"label": ASPECTS[a], "rating": round(3 + 2 * s, 1), "mentions": n, "positive": p["pos"], "negative": p["neg"], "evidence": p["evidence"]}
     stars = [r["rating"] for r in reviews if isinstance(r.get("rating"), (int, float))]
     stated = round(sum(stars) / len(stars), 2) if stars else None

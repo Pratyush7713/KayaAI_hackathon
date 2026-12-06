@@ -191,6 +191,33 @@ def vendor_revised(p: Persona, to: Persona, r: random.Random, f: dict[str, Any])
     return _wrap(body, p, to, r)
 
 
+def vendor_hold(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
+    reason = market_line(p, r) if r.random() < 0.6 else ""
+    body = _pick(r, [f"Sorry, {_money(f['target'])} is not workable. We have to stay at {_money(f['new'])} per unit.",
+                     f"I checked again with management, we can't revise below {_money(f['new'])}/unit right now.",
+                     f"Our rate stays {_money(f['new'])} per unit. {_money(f['target'])} doesn't cover our cost."])
+    return _wrap(" ".join(x for x in (reason, body, f.get("freight_note", "")) if x), p, to, r)
+
+
+def vendor_split(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
+    desi = p.desi and r.random() < 0.5
+    body = _pick(r, [f"{_money(f['target'])} is too tight for us. Let's meet in the middle: {_money(f['price'])} per unit, final.",
+                     f"{'Chaliye, ' if desi else ''}we'll split the difference. {_money(f['price'])}/unit and we close this today.",
+                     f"Can't do {_money(f['target'])}, but to close the deal: {_money(f['price'])} per unit. That is really the last.",
+                     f"{_money(f['old'])} was already thin. Final from my side: {_money(f['price'])} per unit, half way."])
+    return _wrap(f"{body} {f.get('freight_note', '')}".strip(), p, to, r)
+
+
+def vendor_hold_sweet(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
+    extra = {"freight": _pick(r, ["but we'll include freight to site at no cost", "but transport to site will be on us"]),
+             "credit": _pick(r, ["but we can give you 30 days credit instead of advance", "but payment can be 30 days credit"]),
+             "warranty": _pick(r, ["but we'll extend the warranty by 6 months", "but we'll give 6 months extra warranty"])}[f["sweetener"]]
+    body = _pick(r, [f"Price we can't reduce further, {_money(f['price'])} per unit is final, {extra}.",
+                     f"Sorry, {_money(f['target'])} is not possible. {_money(f['price'])}/unit stays, {extra}.",
+                     f"Management won't approve below {_money(f['price'])} per unit, {extra}. Hope that works for you."])
+    return _wrap(body, p, to, r)
+
+
 def vendor_accept(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
     body = _pick(r, [f"Done. {_money(f['price'])} per unit is agreed for this order.",
                      f"OK, we accept {_money(f['price'])}/unit. Looking forward to the PO.",
@@ -314,9 +341,11 @@ def buyer_counter(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) 
 
 
 def buyer_close(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
-    body = _pick(r, [f"Thank you. We'll take {_money(f['price'])}/unit as your best rate and revert after comparing all offers.",
-                     f"Noted, {_money(f['price'])} per unit. We'll come back to you within a few days.",
-                     f"Thanks for working on the price. {_money(f['price'])}/unit is noted for our evaluation."])
+    u = f.get("unit") or "unit"
+    # closing warmly and confidently: never "we'll compare offers and revert", which tells them they may lose it
+    body = _pick(r, [f"Thank you for working with us on the price. Noted: {_money(f['price'])} per {u} as your final rate. We'll get back to you on the PO shortly.",
+                     f"Appreciate your support on this. {_money(f['price'])}/{u} is noted as your final price; you'll hear from us on the order very soon.",
+                     f"Thanks, that's noted: {_money(f['price'])} per {u} as final. We'll confirm the next step on the PO shortly."])
     return _wrap(body, p, to, r)
 
 
@@ -324,6 +353,16 @@ def buyer_capacity(p: Persona, to: Persona, r: random.Random, f: dict[str, Any])
     body = _pick(r, [f"Our timeline has changed: material is now needed by {_d(f['date'])}. How many units can you deliver to site by then at your current price?",
                      f"Update from our side: the deadline moves to {_d(f['date'])}. What quantity can you commit by that date?",
                      f"The project schedule has shifted to {_d(f['date'])}. Please confirm how much you can supply by then, same rate."])
+    return _wrap(body, p, to, r)
+
+
+def buyer_reconfirm(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
+    body = _pick(r, [
+        f"We're ready to place the order. Your rate of {_money(f['price'])} per {f['unit']} was quoted on {_d(f['quoted'])} and has passed its validity. "
+        f"Please confirm it still holds, and the quantity you can deliver by {_d(f['date'])}.",
+        f"Before we issue the PO: your offer of {_money(f['price'])} per {f['unit']} dated {_d(f['quoted'])} is past its validity date. "
+        f"Kindly reconfirm the rate and what you can supply by {_d(f['date'])}.",
+    ])
     return _wrap(body, p, to, r)
 
 

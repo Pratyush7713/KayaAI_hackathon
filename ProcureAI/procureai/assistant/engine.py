@@ -307,7 +307,7 @@ def handle_message(actor: dict[str, Any], text: str, site: Optional[str] = None,
     """site: the project the user is ordering for (opened from that project's page). A new request goes there unless the
     message names another site or city."""
     with LOCK:
-        _SITE_HINT["pid"] = site if site and projects.get(site) else None
+        _SITE_HINT["pid"] = site if site and (projects.get(site) or {}).get("status") in projects.ACTIVE else None
         photos = uploads.resolve(attachments or [], actor["email"])
         if not text.strip() and not photos:
             raise GateError(400, "Write a message or attach a photo.")
@@ -368,23 +368,35 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                 return _claim_followup(actor, oc, "photos attached", t)
             return
         it = parse.intent(text)
-        if CLEAR_CHAT.search(text) and len(text) < 120:
-            return _app_action(actor, text, "clear_chat", {}, t)
-        if RESTORE_CHAT.search(text) and not parse.find_vendor(text) and not re.search(r"\b(with|from)\b", text, re.I):
-            return _app_action(actor, text, "restore_chat", {}, t)
-        if OPEN_PAGE.search(text):
-            return _app_action(actor, text, "open_page", {}, t)
         gated = _last_asked(user)
-        if gated and gated["gates"][gated["gate"]]["type"] == "sourcing_choice" and (ans := _sourcing_answer(text, gated["gates"][gated["gate"]])):
+        # a plain "yes"/"no" right after we asked for an approval is unambiguous
+        if gated and gated["gates"][gated["gate"]]["type"] != "sourcing_choice" and parse.YES.match(text):
+            return decide(actor, gated["gate"], "approve", {}, via="chat")
+        if gated and gated["gates"][gated["gate"]]["type"] != "sourcing_choice" and parse.NO.match(text) and not parse.parse_requirement(text, t):
+            return decide(actor, gated["gate"], "reject", {}, via="chat")
+
+        # The local model reads the recent conversation, what's open and what we're waiting for, and decides what the
+        # message is. When it's sure, that decides the route; the rules below only check it and do the exact work
+        # (numbers, dates, matching, approvals). They decide on their own only when the model is off or unsure.
+        u = _understand(user, text, gated)
+        meant = u.get("intent") if u.get("confidence", 0) >= 0.5 else None
+        if meant and u.get("confidence", 0) >= 0.7 and _llm_route(actor, text, u, meant, gated, t):
+            return
+        free = meant in (None, "other", "answer")  # the model left it to the rules
+
+        if CLEAR_CHAT.search(text) and len(text) < 120 and (free or meant in ("clear_chat", "app_request")):
+            return _app_action(actor, text, "clear_chat", {}, t)
+        if RESTORE_CHAT.search(text) and not parse.find_vendor(text) and not re.search(r"\b(with|from)\b", text, re.I) and (free or meant == "restore_chat"):
+            return _app_action(actor, text, "restore_chat", {}, t)
+        if OPEN_PAGE.search(text) and (free or meant in ("open_page", "app_request")):
+            return _app_action(actor, text, "open_page", {}, t)
+        if gated and gated["gates"][gated["gate"]]["type"] == "sourcing_choice" and meant not in ("new_requirement", "cancel_request", "recall", "order_issue") \
+                and (ans := _sourcing_answer(text, gated["gates"][gated["gate"]])):
             return decide(actor, gated["gate"], ans[0], ans[1], via="chat")
         if DONT_WAIT.search(text) and (w := _find_inquiry(user, text, {"asking_referrals", "searching_online"})) \
                 and "referrals" in ((w.get("sourcing") or {}).get("pending") or []):
             return _dont_wait(w, t)
-        if gated and parse.YES.match(text):
-            return decide(actor, gated["gate"], "approve", {}, via="chat")
-        if gated and parse.NO.match(text) and not parse.parse_requirement(text, t):
-            return decide(actor, gated["gate"], "reject", {}, via="chat")
-        if SPEND.search(text) and not NEW_REQUEST.search(text) and not parse.find_quantity(text, parse.find_product(text)) \
+        if (free or meant in ("spend", "question", "status")) and SPEND.search(text) and not NEW_REQUEST.search(text) and not parse.find_quantity(text, parse.find_product(text)) \
                 and not (_focus_ids(user, recent=6) and (parse.find_vendor(text) or re.search(r"\b(per|each|unit|rate|that order|those)\b", text, re.I))):
             return _spend(user, text, t)
         asking = state().get("pending_issue", {}).get(user)  # our own open question ("refund or replacement?") takes a yes/ok
@@ -392,21 +404,15 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                 (SPEND.search(prev) or parse.intent(prev) in ("status", "trust", "delivery", "thread")):
             # "yep" to our own offer about their earlier question: answer that question now
             return _spend(user, prev, t) if SPEND.search(prev) else _answer(user, parse.intent(prev), prev)
-        if not gated and not asking and (parse.YES.match(text) or re.fullmatch(r"\s*(no|nope|nah)[\s.!]*", text, re.I)):
+        if not gated and not asking and (parse.YES.match(text) or re.fullmatch(r"\s*(no|nope|nah)[\s.!]*", text, re.I)) and free:
             # a bare "yes"/"no" with nothing waiting for approval must never start or change a request
             clar = next((i for i in state()["inquiries"].values() if i["user"] == user and i["status"] == "collecting" and i["draft"].get("clarify")), None)
             post(user, ("I'm not waiting for a yes/no right now. " + ("I still need to know **which type** you want for "
                                                                       f"{clar['title']}: reply with a number from the list or describe it." if clar else
                                                                       "Tell me what you need, or ask about an order or vendor.")), at=t)
             return
-
-        if brain.is_small_talk(text):
+        if meant in (None, "small_talk") and brain.is_small_talk(text):
             return _converse(actor, text, t)
-
-        # Understand the whole message in context first (local model). The rules below then do the exact work:
-        # numbers, dates, matching and every approval stay deterministic.
-        u = _understand(user, text, gated)
-        meant = u.get("intent") if u.get("confidence", 0) >= 0.5 else None
         mine = {i["id"]: i for i in state()["inquiries"].values() if i["user"] == user}
         target = mine.get(u.get("target") or "")
         req0 = parse.parse_requirement(text, t)
@@ -419,6 +425,20 @@ def _handle(actor: dict[str, Any], text: str) -> None:
             return _recall(actor, text, u, t, iids=other)  # "and the one at data centre pune?": same item, the other site
         if (pend := state().get("pending_issue", {}).get(user)) and not (0 < len(_chat(user)) - pend.get("n", -99) <= 3):
             state()["pending_issue"].pop(user)  # asked more than two exchanges ago (or never marked): no longer being answered
+        if (pend := state().get("pending_issue", {}).get(user)) and pend.get("ask") == "new_or_existing" \
+                and meant not in ("new_requirement", "cancel_request", "clear_chat", "restore_chat", "open_page", "recall", "spend"):
+            o_ = state()["orders"][pend["order_id"]]
+            c_ = next((c for c in o_.get("claims", []) if c["id"] == pend["claim_id"]), None)
+            if c_ and (_wanted_remedy(text) or _ATTACH["now"] or CLAIM_FOLLOWUP.search(text)) and not re.search(r"\b(new|more|another|again|fresh|separate)\b", text, re.I):
+                state()["pending_issue"].pop(user)
+                return _claim_followup(actor, (o_, c_), text, t)  # something to change on the existing complaint
+            if re.search(r"\b(new|more|another|other|again|different|fresh|separate|yes|yeah|yep)\b", text, re.I) or meant in ("order_issue", "answer"):
+                pend.pop("ask")
+                pend.pop("claim_id")
+                pend["text"] = pend["text"] + " " + text
+                if not pend.get("qty"):
+                    pend.pop("qty", None)
+                return _order_issue(actor, text, {}, t)  # new defects on the same order: a separate complaint
         if (pend := state().get("pending_issue", {}).get(user)) and pend.get("order_id") and (v_ := parse.find_vendor(text)) \
                 and meant not in ("cancel_request", "clear_chat", "open_page") and not req0.get("quantity") \
                 and (alt := [x for x in _orders_of(user) if x["vendor_id"] == v_["id"] and x["id"] != pend["order_id"]]):
@@ -481,7 +501,7 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                                              or (_ATTACH["now"] and meant not in ("new_requirement", "recall"))):
             return _claim_followup(actor, claim, text, t)
         issue_rule = bool(COMPLAINT.search(text)) and not NEW_REQUEST.search(text) and any(_match_order(user, text, u))
-        if meant == "order_issue" or (issue_rule and meant in (None, "new_requirement", "add_details", "other", "question")):
+        if meant == "order_issue" or (issue_rule and meant in (None, "new_requirement", "add_details", "other", "question", "answer", "complaint_followup")):
             return _order_issue(actor, text, u, t)
         if meant == "message_vendor":
             return _message_vendor(actor, text, u, t)
@@ -529,6 +549,12 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                      if i["user"] == user and i["status"] == "collecting" and i["draft"].get("clarify")), None)
         # "I want to order …" starts a new request, never answers an old question
         fresh = meant == "new_requirement" or (bool(NEW_REQUEST.search(text)) and meant not in ("add_details", "change_item"))
+        if fresh and CORRECTION.search(text) and (od := _find_inquiry(user, text, {"collecting"})) and od["draft"].get("product_type"):
+            pt = parse.parse_requirement(text, t).get("product_type")
+            same = (pt == od["draft"]["product_type"] or _same_thing(u.get("item") or "", od["draft"]["product_type"])
+                    or not (pt or u.get("item")))
+            if same:
+                fresh = False  # "not 1 unit, i want 20 trucks of brick": fixing the request being set up, not a second purchase
         if clar and not parse.is_question(text) and not fresh and _answers_our_question(user, clar, req0):
             return _clarified(clar, text, t)
 
@@ -585,9 +611,13 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                               and (req.get("city") or req.get("deadline") or req.get("specs")))
             if intent_ in ("status", "vendor_trust", "delivery", "negotiation_chat") and not giving_details:
                 return _answer(user, {"vendor_trust": "trust", "negotiation_chat": "thread"}.get(intent_, intent_), text)
-            needs_item = (intent_ in ("new_requirement", "more_details") or req.get("quantity")) and hint.get("item")
+            # the understanding step read the whole message in context: when it says "a new item", that's what it is
+            if fresh and u.get("item") and not hint.get("item"):
+                hint["item"] = u["item"]
+            other_item = bool(open_draft and fresh and hint.get("item") and not _same_thing(hint["item"], open_draft["draft"].get("product_type")))
+            needs_item = (intent_ in ("new_requirement", "more_details") or req.get("quantity") or other_item) and hint.get("item")
             adding_details = (open_draft and open_draft["status"] == "collecting" and open_draft["draft"].get("product_type")
-                              and (intent_ == "more_details" or not req.get("quantity")))
+                              and (intent_ == "more_details" or not req.get("quantity")) and not other_item)
             if needs_item and not adding_details:
                 ptype, err, clarify = _resolve_item(text, hint["item"], t)
                 if err:
@@ -644,6 +674,16 @@ def _handle(actor: dict[str, Any], text: str) -> None:
             return _new_inquiry(actor, req, text, t)
 
         return _converse(actor, text, t)
+
+
+def _same_thing(words: str, ptype: Optional[str]) -> bool:
+    """Do the user's words name the item of this product type ("switches" / "Modular switch")?"""
+    if not ptype:
+        return False
+    pt = db.product_types().get(ptype) or {}
+    known = {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", f"{pt.get('label', '')} {' '.join(pt.get('aliases', []) or [])} {ptype}".lower().replace("_", " "))}
+    said = {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", str(words).lower())}
+    return bool(said & known) or parse.find_product(str(words)) == ptype
 
 
 brain_specs: dict[str, dict] = {}
@@ -757,8 +797,8 @@ def _clarified(inq: dict[str, Any], text: str, t: datetime) -> None:
     det = parse.parse_requirement(text, t)  # "office chairs, 1000 by next month at the data centre"
     if re.search(r"\b(any|no specs?|doesn'?t matter|whatever|standard)\b", text, re.I):
         d["specs_skipped"] = True  # "plastic ones, 200, …, any"
-    if not det.get("quantity") and not d.get("quantity") and (q := parse.bare_quantity(text)):
-        det["quantity"] = q  # "plastic ones, 200, for chakan"
+    if not det.get("quantity") and not d.get("quantity") and not parse.CHOICE_ONLY.fullmatch(text) and (q := parse.bare_quantity(text)):
+        det["quantity"] = q  # "plastic ones, 200, for chakan" (but "2" / "1st" alone only picks the option)
     _merge(inq, {k: det[k] for k in ("quantity", "deadline", "city", "site", "budget") if det.get(k) and not (k == "quantity" and not opt)})
     _site_from_text(inq, text)
     d["raw"].append(text)
@@ -1024,7 +1064,9 @@ def preferences(texts: list[str]) -> list[str]:
 def _merge(inq: dict[str, Any], req: dict[str, Any]) -> None:
     d = inq["draft"]
     old_city = d.get("city")
-    for k in ("product_type", "quantity", "deadline", "city", "budget"):
+    if req.get("product_type") and d.get("product_type") and req["product_type"] != d["product_type"]:
+        d.pop("unit", None)  # a different item: the old count unit doesn't apply
+    for k in ("product_type", "quantity", "deadline", "city", "budget", "unit"):
         if req.get(k) is not None:
             d[k] = req[k]
     _resolve_site(d, req, old_city)
@@ -1038,6 +1080,13 @@ def _merge(inq: dict[str, Any], req: dict[str, Any]) -> None:
 def _resolve_site(d: dict[str, Any], req: dict[str, Any], old_city: Optional[str]) -> None:
     """Deliver to the exact project site: a named project is used as is; a city with one of our projects uses that site;
     a city with several asks which one; a city without a project of ours stays a city (address to be confirmed)."""
+    if req.get("site") and (projects.get(req["site"]) or {}).get("status") not in projects.ACTIVE:
+        # a completed or on-hold site can't take deliveries: say so and offer the active ones, never deliver there silently
+        d["site_blocked"] = req["site"]
+        d.pop("site", None)
+        same = [p for p in projects.active() if p["city"] == (projects.get(req["site"]) or {}).get("city")]
+        d["site_options"] = [p["id"] for p in (same or projects.active())]
+        return
     if req.get("site"):
         d["site"] = req["site"]
         d.pop("site_options", None)
@@ -1098,6 +1147,128 @@ CANCEL = re.compile(r"\bcancel\b|\bforget (about )?(it|this|that|the)\b|\bdrop (
 NEGATION = re.compile(r"\b(don'?t|dont|do not|not|no|never|wait|hold|stop|cancel|later|yet)\b", re.I)
 
 
+def _waiting(user: str, gated: Optional[dict[str, Any]]) -> str:
+    """What KayaAI asked the user and is still waiting for, in words the model can match the reply against."""
+    n = len(_chat(user))
+    out = []
+    if (p := state().get("pending_issue", {}).get(user)) and 0 <= n - p.get("n", -99) <= 3:
+        o = state()["orders"].get(p.get("order_id") or "")
+        out.append(f"what to do about the problem with {o['id']} ({o['vendor_name']}): refund, replacement or just a complaint" if p.get("ask") == "remedy" and o
+                   else f"how many units of {o['id']} are affected" if o else "which purchase order the problem is about: " + ", ".join(p.get("choices") or []))
+    if (p := state().get("pending_recall", {}).get(user)) and 0 <= n - p["n"] <= 3:
+        out.append("which of these requests they mean (site, number or both): " + ", ".join(p["choices"]))
+    for i in state()["inquiries"].values():
+        if i["user"] != user or i["status"] != "collecting":
+            continue
+        d = i["draft"]
+        if d.get("clarify"):
+            out.append(f"which type of {d['clarify']['words']} for {i['id']}: " + "; ".join(f"{k}. {o_['name']}" for k, o_ in enumerate(d["clarify"]["options"], 1)))
+        elif d.get("site_options") and not d.get("site"):
+            out.append(f"which site {i['id']} goes to")
+    if gated:
+        g = gated["gates"][gated["gate"]]
+        out.append("whether to search online, ask our vendors for suggestions, both, or just use our database" if g["type"] == "sourcing_choice"
+                   else f"approval (yes/no): {g['title']}")
+    return "\n".join(f"- {x}" for x in out) or "nothing"
+
+
+def _claims_context(user: str) -> str:
+    rows = [f"- {c['id']} on {o['id']} ({o['vendor_name']}): {c['qty']} units {c['issue']}, asked for {c['remedy']}, status {c['status']}"
+            + (f", vendor agreed {c.get('agreed_remedy') or ''} for {c.get('agreed_qty')} units" if c.get("agreed_qty") else "")
+            for o in _orders_of(user) for c in o.get("claims", []) if c["status"] not in ("draft", "rejected", "superseded")]
+    return "\n".join(rows[-6:]) or "none"
+
+
+CLAIM_LABEL = {"raised": "sent, waiting for their reply", "evidence_sent": "evidence sent, waiting for their reply", "accepted": "accepted by the vendor",
+               "counter_replacement": "vendor offered a replacement instead", "partial": "partly accepted", "evidence_needed": "vendor asked for evidence",
+               "disputed": "disputed by the vendor"}
+
+
+def _agreed_remedy(c: dict[str, Any]) -> Optional[str]:
+    """What the vendor agreed to: recorded since; for older claims a plain complaint was settled by replacement."""
+    if c.get("agreed_remedy"):
+        return c["agreed_remedy"]
+    if c["status"] in ("accepted", "partial"):
+        return c["remedy"] if c["remedy"] in ("refund", "credit_note", "discount") else "replacement"
+    return "replacement" if c["status"] == "counter_replacement" else None
+
+
+def _claim_about(user: str, text: str, u: dict[str, Any]) -> Optional[tuple[dict[str, Any], dict[str, Any]]]:
+    """The complaint already raised that this message describes again (same order, same number of units if one is given)."""
+    o, cands = _match_order(user, text, u)
+    pool = [o] if o else cands or _orders_of(user)
+    nums = {int(x) for x in re.findall(r"\b\d+\b", parse.no_money(text))}
+    hits = [(x, c) for x in pool for c in x.get("claims", []) if c["status"] not in ("draft", "rejected", "superseded")
+            and (not nums or c["qty"] in nums or c.get("agreed_qty") in nums)]
+    return max(hits, key=lambda h: h[1].get("answered_at") or h[1].get("created_at") or "") if hits else None
+
+
+def _llm_route(actor: dict[str, Any], text: str, u: dict[str, Any], meant: str, gated: Optional[dict[str, Any]], t: datetime) -> bool:
+    """Act on the model's reading when it's sure. Returns False to let the rules handle it (answers to our own questions,
+    details of a request being set up, approvals): those need exact parsing, which the rules do."""
+    user = actor["email"]
+    n = len(_chat(user))
+    pend_issue = (p := state().get("pending_issue", {}).get(user)) and 0 < n - p.get("n", -99) <= 3
+    pend_recall = (p := state().get("pending_recall", {}).get(user)) and 0 < n - p["n"] <= 3
+    req0 = parse.parse_requirement(text, t)
+    if meant in ("clear_chat", "restore_chat", "open_page", "app_request"):
+        _app_action(actor, text, meant, u, t)
+        return True
+    if meant == "spend" and not req0.get("quantity"):
+        _spend(user, text, t)
+        return True
+    if meant == "recall" and not pend_recall:
+        past = RECALL.search(text) or re.search(r"\b(we|our|us|i)\b.{0,40}\b(order\w*|bought|purchas\w*|paid|deliver\w*|received|got)\b|\b(PO|po)-?\d|"
+                                                 r"\b(vendor|supplier|delivery|order)s?\b.{0,30}\b(was|were|did|late|on time)\b|\b(which|who)\b.{0,30}\b(vendor|supplier)\b", text, re.I)
+        if not past and not (_focus_ids(user, recent=4) and _same_items(user, parse.find_product(text))):
+            _converse(actor, text, t)  # a general question ("fly ash vs red bricks?"), not about our past orders
+            return True
+        _recall(actor, text, u, t)
+        return True
+    if meant in ("order_issue", "complaint_followup") and not pend_issue:
+        if oc := _remedy_change(user, text, u):
+            _claim_followup(actor, oc, text, t)
+            return True
+        if (oc := _open_claim(user)) and (meant == "complaint_followup" or CLAIM_FOLLOWUP.search(text) or _ATTACH["now"]):
+            _claim_followup(actor, oc, text, t)
+            return True
+        if meant == "complaint_followup" and (known := _claim_about(user, text, u)):
+            o, c = known  # about a complaint already raised, asking nothing new: say where it stands, don't open a second one
+            agreed = (f"{o['vendor_name']} agreed to {REMEDY_WORDS.get(_agreed_remedy(c), 'settle')} of {c['agreed_qty']:,} units"
+                      + (f" within {c['days']} days" if c.get("days") else "") if c.get("agreed_qty") else "")
+            post(user, f"You already raised this: complaint **{c['id']}** on **{o['id']}** ({o['vendor_name']}, delivered {_date(o['delivered_at'])}): "
+                 f"{c['qty']:,} units {c['issue'].replace('_', ' ')}, asked for {REMEDY_WORDS.get(c['remedy'], c['remedy'])}. "
+                 f"Status: **{CLAIM_LABEL.get(c['status'], c['status'])}**" + (f"; {agreed}" if agreed else "") + ".\n\n"
+                 "Are these **new** defects (I'll raise a separate complaint), or do you want something changed on this one "
+                 "(e.g. \"ask for a refund instead\", or attach photos)?", inquiry_id=o["inquiry_id"], at=t)
+            _focus(user, [o["id"]])
+            nums = [int(x) for x in re.findall(r"\b\d+\b", parse.no_money(text))]
+            state().setdefault("pending_issue", {})[user] = {"order_id": o["id"], "claim_id": c["id"], "ask": "new_or_existing", "text": text,
+                                                             "qty": nums[0] if len(nums) == 1 and nums[0] <= o["quantity"] else None, "n": len(_chat(user))}
+            return True
+        if meant == "order_issue":
+            if parse.is_question(text) and not (_wanted_remedy(text) or re.search(r"\b(complain\w*|raise|claim|tell (them|the vendor)|ask (them|the vendor))\b", text, re.I)) \
+                    and _orders_of(user):
+                _recall(actor, text, u, t)  # "which vendor was late?" asks for information, it doesn't report a problem
+                return True
+            _order_issue(actor, text, u, t)
+            return True
+        return False
+    if meant == "message_vendor" and not pend_issue:
+        _message_vendor(actor, text, u, t)
+        return True
+    if meant in ("status", "vendor_trust", "delivery", "negotiation_chat") and not req0.get("quantity") and not pend_issue:
+        if _focus_ids(user, recent=6) and _same_items(user, parse.find_product(text)) and meant != "negotiation_chat":
+            _recall(actor, text, u, t)  # a follow-up about the orders we were just discussing
+        else:
+            _answer(user, {"vendor_trust": "trust", "negotiation_chat": "thread"}.get(meant, meant), text)
+        return True
+    if meant in ("question", "small_talk") and not req0.get("quantity") and not pend_issue and not pend_recall:
+        _converse(actor, text, t)
+        return True
+    return False
+
+
 def _understand(user: str, text: str, gated: Optional[dict[str, Any]]) -> dict[str, Any]:
     """The local model's reading of the whole message, given what's open and what we last asked."""
     if not brain.available():
@@ -1115,7 +1286,9 @@ def _understand(user: str, text: str, gated: Optional[dict[str, Any]]) -> dict[s
     if gated:
         g = next((x["gates"][gated["gate"]] for x in state()["inquiries"].values() if gated["gate"] in x["gates"]), None)
     last = next((m["text"] for m in reversed(_chat(user)[:-1]) if m["role"] == "assistant" and m["text"]), "")
-    return brain.understand(text, "\n".join(rows), f"{g['title']} ({g['inquiry_id']})" if g else "", last, _orders_context(user))
+    hist = [{"role": m["role"], "text": m["text"]} for m in _chat(user)[-11:-1] if m.get("text")]
+    return brain.understand(text, "\n".join(rows), f"{g['title']} ({g['inquiry_id']})" if g else "", last, _orders_context(user), hist,
+                            waiting=_waiting(user, gated), claims=_claims_context(user))
 
 
 def _orders_of(user: str) -> list[dict[str, Any]]:
@@ -1220,6 +1393,26 @@ def _focus_ids(user: str, recent: int = 0) -> list[str]:
     return f["ids"]
 
 
+_MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def _date_hit(text: str, o: dict[str, Any]) -> bool:
+    """The message names a day this order was delivered, ordered or due ("17th jan", "Jan 17", "17/01")."""
+    days = set()
+    for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?([a-z]{3})[a-z]*\.?(?:\s*,?\s*(\d{4}))?|\b([a-z]{3})[a-z]*\.?\s*(\d{1,2})(?:st|nd|rd|th)?\b(?:\s*,?\s*(\d{4}))?", text.lower()):
+        d, mo, y = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(5), m.group(4), m.group(6))
+        if mo in _MONTHS and 1 <= int(d) <= 31:
+            days.add((int(d), _MONTHS[mo], int(y) if y else None))
+    if not days:
+        return False
+    for k in ("delivered_at", "placed_at", "required_by"):
+        if o.get(k):
+            x = _dt(o[k]).date()
+            if any(d == x.day and mo == x.month and (y is None or y == x.year) for d, mo, y in days):
+                return True
+    return False
+
+
 def _match_order(user: str, text: str, u: dict[str, Any]) -> tuple[Optional[dict[str, Any]], list[dict[str, Any]]]:
     """The order a message is about: the PO id the model read, else the best match on item, quantity, vendor and city.
     Returns (order or None, candidates when it's ambiguous)."""
@@ -1249,6 +1442,7 @@ def _match_order(user: str, text: str, u: dict[str, Any]) -> tuple[Optional[dict
         s += 1 if (o.get("vendor_city") or "").lower() in low or _site_of(o).split(" (")[0].lower() in low or \
             ((inq.get("requirement") or {}).get("destination") or {}).get("city", "").lower() in low else 0
         s += 1 if o["status"] == "delivered" else 0
+        s += 5 if _date_hit(text, o) else 0  # "the one delivered on 17th Jan"
         scored.append((s, o))
     scored.sort(key=lambda x: -x[0])
     best = [o for s, o in scored if s == scored[0][0] and s >= 3]
@@ -1298,8 +1492,8 @@ def _timeliness(o: dict[str, Any]) -> str:
     need = _dt(o["required_by"]).date() if o.get("required_by") else None
     took = (got - placed).days
     if need and placed > need:
-        return (f"{took} day{'s' if took != 1 else ''} after the PO; the PO itself was placed on {_date(o['placed_at'])}, "
-                f"{(placed - need).days} days AFTER the needed-by date {_date(o['required_by'])}, so the delay was in our ordering, not the vendor's delivery")
+        return (f"vendor NOT late: delivered {took} day{'s' if took != 1 else ''} after receiving the PO. The goods still reached site after the "
+                f"needed-by date {_date(o['required_by'])} because OUR PO was placed late, on {_date(o['placed_at'])} ({(placed - need).days} days after that date)")
     late = (got - need).days if need else 0
     return f"{late} days late" if late > 0 else "on time"
 
@@ -1868,12 +2062,15 @@ def _saved_suppliers(words: str, city: Optional[str] = None, shop: Optional[str]
     return out
 
 
+CORRECTION = re.compile(r"\b(not|no|instead|actually|correction|i said|i meant|i mean|sorry|wrong)\b|n't\b", re.I)
+
+
 def _saved_note(c: dict[str, Any], d: dict[str, Any]) -> str:
     shop = next((t.get("osm_shop") for t in db.product_types().values() if t.get("learned") and
                  re.sub(r"s$", "", c["words"].lower().split()[-1]) in t["label"].lower()), None) if c.get("words") else None
     here = _saved_suppliers(c.get("words", ""), d.get("city"), shop)
     anywhere = here or _saved_suppliers(c.get("words", ""), None, shop)
-    if here:
+    if here and d.get("city"):
         names = ", ".join(v["name"] for v in here[:3])
         where = d["city"] if d.get("city") else ", ".join(sorted({v["city"] for v in here}))
         return (f"\n\n*We already have **{len(here)} suppliers in {where}** saved from earlier online searches "
@@ -1882,7 +2079,8 @@ def _saved_note(c: dict[str, Any], d: dict[str, Any]) -> str:
     if anywhere:
         cities = sorted({v["city"] for v in anywhere})
         return (f"\n\n*We have {len(anywhere)} saved suppliers for this from earlier searches, in {', '.join(cities)}. "
-                "If you need it elsewhere, I'll offer to search online near that site once the details are clear.*")
+                + ("If the site is near there I'll check them first; otherwise " if not d.get("city") else "If you need it elsewhere, ")
+                + "I'll offer to search online near the site once the details are clear.*")
     return "\n\n*Our own vendor database has electrical suppliers only, so for this I'll offer to search online once the details are clear.*"
 
 
@@ -1908,6 +2106,8 @@ def _ask_type(actor: dict[str, Any], req: dict[str, Any], text: str, t: datetime
 def _site_from_text(inq: dict[str, Any], text: str) -> None:
     """While we're unsure which site, any message that points at one ("at the data centre site") settles it."""
     d = inq["draft"]
+    if d.get("site_blocked"):
+        return  # this message named a closed site: its words must not pick a different one ("office" ≠ BKC office)
     if d.get("site_options") and not d.get("site"):
         if pid := projects.pick(parse.strip_item(text), d["site_options"], strong=True):
             p = projects.get(pid)
@@ -1927,9 +2127,10 @@ def _continue_intake(inq: dict[str, Any], t: datetime) -> None:
     if c := d.get("clarify"):
         inq["status"] = "collecting"
         word = c["words"]
+        counted = f"{d['quantity']:,} {d['unit'] + ' of ' if d.get('unit') else ''}{word}" if d.get("quantity") else word
         inq["title"] = (f"{d['quantity']:,} × " if d.get("quantity") else "") + word
         where = f"to {projects.get(d['site'])['name']}" if d.get("site") else f"to {d['city']}" if d.get("city") else ""
-        got = " ".join(x for x in ((f"{d['quantity']:,} {word}" if d.get("quantity") else word), where,
+        got = " ".join(x for x in (counted, where,
                                    (f"by {_date(d['deadline'])}" if d.get("deadline") else "")) if x)
         eg = "" if c.get("domain") == "electrical" else "e.g. "  # for furniture etc. the specs are only examples; we'll ask
         lines = [f"{i}. **{o['name']}**: {'' if o['spec'].startswith('the type we') else eg}{o['spec']}" + (f" ({o['use']})" if o.get("use") else "")
@@ -1960,10 +2161,14 @@ def _continue_intake(inq: dict[str, Any], t: datetime) -> None:
         asks.append("**where** to deliver: one of our project sites (" + ", ".join(f"{p['short']}, {p['city']}" for p in here[:6])
                     + ") or a city")
     site_q = ""
+    if (b := d.pop("site_blocked", None)) and (bp := projects.get(b)):
+        site_q += (f"\n\n**{bp['name']}** is marked **{bp['status']}**, so deliveries can't go there. Pick one of the active sites below, "
+                   f"or reopen the project on its page (Projects → {bp['short']}) if work has restarted.")
     if d.get("site_options") and not d.get("site"):
         opts = [projects.get(x) for x in d["site_options"]]
-        where = f"in {d['city']}" if d.get("city") else "running or planned"
-        site_q = (f"\n\nWe have **{len(opts)} projects {where}**. Which site should it be delivered to?\n\n"
+        local = d.get("city") and all(o and o["city"] == d["city"] for o in opts)
+        where = f"in {d['city']}" if local else "running or planned"
+        site_q += (f"\n\nWe have **{len(opts)} projects {where}**. Which site should it be delivered to?\n\n"
                   + "\n".join(f"{i}. {projects.label(p)}" for i, p in enumerate(opts, 1))
                   + "\n\nReply with a number or the project name" + (f", or say **other address** to deliver elsewhere in {d['city']}." if d.get("city") else "."))
     if asks or site_q:
@@ -1982,7 +2187,7 @@ def _join(items: list[str]) -> str:
 def _summary(d: dict[str, Any]) -> str:
     bits = []
     if d.get("quantity"):
-        unit = db.product_types()[d["product_type"]]["unit"] if d.get("product_type") else "units"
+        unit = d.get("unit") or (db.product_types()[d["product_type"]]["unit"] if d.get("product_type") else "units")
         bits.append(f"{d['quantity']:,} {unit}")
     if d.get("product_type"):
         bits.append(_lc(db.product_types()[d["product_type"]]["label"]))
@@ -2008,7 +2213,7 @@ def _requirement(inq: dict[str, Any]) -> dict[str, Any]:
     pt = db.product_types()[d["product_type"]]
     prefs = preferences(d.get("raw", []))
     base = db.spec_text(d["specs"]) if d["specs"] else ("Any rating" if pt.get("domain", "electrical") == "electrical" else "Any type")
-    return {"product_type": d["product_type"], "label": pt["label"], "unit": pt["unit"], "quantity": int(d["quantity"]),
+    return {"product_type": d["product_type"], "label": pt["label"], "unit": d.get("unit") or pt["unit"], "quantity": int(d["quantity"]),
             "specs": d["specs"], "preferences": prefs, "spec_text": base + (f"; preferably {', '.join(prefs)}" if prefs else ""),
             "required_by": d["deadline"],
             "destination": projects.destination(projects.get(d["site"])) if d.get("site") else
@@ -2260,6 +2465,9 @@ def decide(actor: dict[str, Any], gate_id: str, decision: str, data: dict[str, A
             if not want_online and not want_refs:
                 decision = "reject"  # nothing ticked: just our database
             data = {"online": want_online, "referrals": want_refs, "vendor_ids": chosen}
+        if decision == "approve" and g["type"] == "place_order" and _order_blocked(inq, g, actor, via, t):
+            save()
+            return
         if via == "button":
             post(inq["user"], g["approve"] if decision == "approve" else g["reject"], role="user", author=actor["name"], at=t)
         g.update(status="approved" if decision == "approve" else "rejected", decided_by=actor["name"], role=actor.get("role"),
@@ -2288,6 +2496,49 @@ def decide(actor: dict[str, Any], gate_id: str, decision: str, data: dict[str, A
         else:
             _place_orders(inq, t) if decision == "approve" else _order_declined(inq, t)
         save()
+
+
+def _expired_quotes(inq: dict[str, Any], t: datetime) -> list[tuple[dict[str, Any], dict[str, Any], datetime]]:
+    """Allocated vendors whose last written offer has passed its validity (vendors re-price expired quotes at dispatch)."""
+    out = []
+    for a in (inq.get("plan") or {}).get("allocations", []):
+        th = inq["threads"].get(a["vendor_id"])
+        q = th["quotes"][-1] if th and th["quotes"] else None
+        if q and q.get("quoted_at"):
+            until = datetime.fromisoformat(q["quoted_at"]) + timedelta(days=int(q.get("validity_days") or 15))
+            if t > until:
+                out.append((th, q, until))
+    return out
+
+
+def _order_blocked(inq: dict[str, Any], g: dict[str, Any], actor: dict[str, Any], via: str, t: datetime) -> bool:
+    """Real-world checks at the moment of approval: the site must still take deliveries, and every rate must still be valid.
+    Nothing is placed if either fails; the user is told why and what happens next."""
+    p = projects.get(inq.get("project_id") or (inq.get("draft") or {}).get("site"))
+    if p and p["status"] not in projects.ACTIVE:
+        post(inq["user"], f"I haven't placed the order: **{p['name']}** is now marked **{p['status']}**, so it can't take deliveries. "
+             f"Reopen the project (Projects → {p['short']}) and approve again, or tell me another site to deliver to.",
+             inquiry_id=inq["id"], at=t)
+        return True
+    exp = _expired_quotes(inq, t)
+    if not exp:
+        return False
+    if via == "button":
+        post(inq["user"], g["approve"], role="user", author=actor["name"], at=t)
+    g.update(status="superseded", decided_by=actor["name"], decided_at=_iso(t), via=via)
+    for th, q, until in exp:
+        th["capacity_pending"] = True
+        th["reconfirming"] = True
+        _bsay(inq, th, voice.buyer_reconfirm, {"price": q["unit_price"], "quoted": q["quoted_at"], "date": inq["requirement"]["required_by"],
+                                               "unit": inq["requirement"]["unit"].rstrip("s") or "unit"}, t, "capacity_query")
+        _ask_vendor(inq, th, {"type": "capacity_query", "rfq_id": inq["rfq"]["id"], "required_by": inq["requirement"]["required_by"]}, t)
+    inq["status"] = "requery"
+    names = ", ".join(f"{th['vendor_name']} (expired {_date(_iso(u))})" for th, _, u in exp)
+    _timeline(inq, f"Order held: {len(exp)} quotation(s) past validity; asked to reconfirm", t)
+    post(inq["user"], f"Not placed yet: the rate from {names} is past its {int(exp[0][1].get('validity_days') or 15)}-day validity, and a PO on an "
+         "expired rate lets the vendor re-price at dispatch. I've asked them to reconfirm in writing; you'll get the order plan "
+         "again for approval as soon as they reply.", inquiry_id=inq["id"], at=t)
+    return True
 
 
 class GateError(Exception):
@@ -2920,6 +3171,8 @@ def _on_vendor_reply(inq: dict[str, Any], vid: str, reply: dict[str, Any], at: d
         return
     data = reply["data"]
     kind = data["type"]
+    if isinstance(data.get("quote"), dict):
+        data["quote"].setdefault("quoted_at", _iso(at))  # validity (usually 15 days) runs from here
     _vsay(th, reply, at, kind, data)
     if th.get("user_negotiating") and kind in ("revised_quotation", "accept", "final_offer"):
         # the user made this offer themselves: report the answer, don't counter again on their behalf
@@ -2937,6 +3190,19 @@ def _on_vendor_reply(inq: dict[str, Any], vid: str, reply: dict[str, Any], at: d
         else:
             _maybe_plan(inq, at)
         return
+    if th.get("closed_by_us") and kind in ("revised_quotation", "final_offer", "accept"):
+        better = data["quote"]["unit_price"] < th["quotes"][-1]["unit_price"]
+        th["quotes"].append(data["quote"])
+        th["status"] = "final"
+        if better:
+            _timeline(inq, f"{th['vendor_name']} lowered their price to {inr(data['quote']['unit_price'])} on their own", at)
+            post(inq["user"], f"**{th['vendor_name']}** came back on their own with **{inr(data['quote']['unit_price'])}/unit** (was "
+                 f"{inr(th['quotes'][-2]['unit_price'])}). I've taken it as their final price"
+                 + (" and updated the order plan." if inq["status"] in ("awaiting_order_approval", "evaluating") else "."), inquiry_id=inq["id"], at=at, proactive=True)
+            if inq["status"] in ("awaiting_order_approval", "evaluating"):
+                _plan(inq, at)
+        _maybe_plan(inq, at)
+        return
     if kind == "regret":
         th["status"] = "declined"
     elif kind == "quotation":
@@ -2949,14 +3215,24 @@ def _on_vendor_reply(inq: dict[str, Any], vid: str, reply: dict[str, Any], at: d
         _negotiate(inq, th, at)
     elif kind in ("revised_quotation", "accept", "final_offer"):
         th["quotes"].append(data["quote"])
-        if kind == "revised_quotation":
+        if kind == "final_offer":
+            th["refusals_after_final"] = th.get("refusals_after_final", -1) + 1  # 0 = they just said final; each later "no" adds one
+        if kind == "revised_quotation" or (kind == "final_offer" and brain.available() and th["refusals_after_final"] < 2):
+            # after "final" we try up to twice more (different reasons each time); the model may also close earlier
             th["status"] = "negotiating"
             _negotiate(inq, th, at)
         else:
             th["status"] = "final"
+            if kind == "final_offer" and th["buyer_rounds"] > 0 and not th.get("closed_by_us") and brain.available():
+                th["closed_by_us"] = True  # they held twice: accept it and say so, don't leave them hanging
+                _bsay(inq, th, voice.buyer_close, {"price": data["quote"]["unit_price"], "unit": inq["requirement"]["unit"].rstrip("s") or "unit"},
+                      at, "message", data={"decision": "close", "reason": "they held their final price twice: accept it"})
     elif kind == "capacity_reply":
         q = th["quotes"][-1]
         q.update(qty_by_required_date=data["qty_by_required_date"], full_qty_days=data["full_qty_days"], full_qty_date=data["full_qty_date"])
+        if th.pop("reconfirming", False):
+            q["quoted_at"] = _iso(at)  # they restated the same rate in writing, so the offer is current again
+            _timeline(inq, f"{th['vendor_name']} reconfirmed {inr(q['unit_price'])}/unit", at)
         th["capacity_pending"] = False
     _maybe_plan(inq, at)
 
@@ -3027,20 +3303,36 @@ def _buyer_message(actor: dict[str, Any], inquiry_id: str, vid: str, text: str, 
         return {"ok": True, "note": note, "thread": thread_view(inq, vid)}
 
 
+def _comparable_offers(inq: dict[str, Any], th: dict[str, Any]) -> list[float]:
+    """Other vendors' current prices for the SAME specification (a 4-pole MCB is not undercut by a 1-pole one)."""
+    mine = th["quotes"][-1].get("specs") or {}
+    return [x["quotes"][-1]["unit_price"] for x in inq["threads"].values()
+            if x is not th and x["quotes"] and (x["quotes"][-1].get("specs") or {}) == mine]
+
+
+NEGOTIATION_CAP = 6  # safety cap on our counters per vendor; qwen usually closes well before
+
+
 def _negotiate(inq: dict[str, Any], th: dict[str, Any], at: datetime) -> None:
-    """Our side of the negotiation: anchor below the offer, use real competing offers, ask for freight."""
+    """Our side of the negotiation. The local model reads the conversation with this vendor and decides: counter (at what
+    price, with which lever) or close. Its price is checked (only up from our last offer, below theirs, not insulting) and its
+    wording checked (real numbers only); the fixed schedule below is only used when the model is off or its answer fails."""
+    if brain.available() and _negotiate_llm(inq, th, at):
+        return
     q = th["quotes"][-1]
     price = q["unit_price"]
-    others = [x["quotes"][-1]["unit_price"] for x in inq["threads"].values() if x is not th and x["quotes"]]
+    others = _comparable_offers(inq, th)
     best_other = min(others) if others else None
     r = th["buyer_rounds"]
     target = price * (1 - [0.10, 0.06, 0.03][min(r, 2)])
     if best_other and best_other < price:
         target = min(target, best_other * 0.99)
-    target = round(max(target, price * 0.82), 2 if price < 100 else 0)
-    if r >= MAX_BUYER_ROUNDS or (r > 0 and price <= th.get("last_target", 0) * 1.01):
+    target = round(max(target, price * 0.82, th.get("last_target", 0)), 2 if price < 100 else 0)  # never below our own last offer
+    said_final = next((m.get("kind") for m in reversed(th["messages"]) if m["from"] == "vendor"), "") == "final_offer"
+    if r >= MAX_BUYER_ROUNDS or (r > 0 and price <= th.get("last_target", 0) * (1.02 if said_final else 1.01)) or target >= price:
         th["status"] = "final"
-        _bsay(inq, th, voice.buyer_close, {"price": price}, at, "message")
+        th["closed_by_us"] = True
+        _bsay(inq, th, voice.buyer_close, {"price": price, "unit": inq["requirement"]["unit"].rstrip("s") or "unit"}, at, "message")
         return
     ask_freight = q["freight"] > 0.02 * q["subtotal"] and not th.get("asked_freight")
     th["asked_freight"] = th.get("asked_freight") or ask_freight
@@ -3056,6 +3348,100 @@ def _negotiate(inq: dict[str, Any], th: dict[str, Any], at: datetime) -> None:
     th["last_target"] = target
     th["status"] = "negotiating"
     _ask_vendor(inq, th, {"type": "counter_offer", "rfq_id": inq["rfq"]["id"], "target_unit_price": target, "ask_freight_included": ask_freight}, at)
+
+
+def _negotiate_llm(inq: dict[str, Any], th: dict[str, Any], at: datetime) -> bool:
+    q = th["quotes"][-1]
+    price = q["unit_price"]
+    req = inq["requirement"]
+    r = th["buyer_rounds"]
+    opening = th.get("opening_unit_price", price)
+    others = _comparable_offers(inq, th)
+    best_other = min(others) if others else None
+    ours = [m["data"]["target_unit_price"] for m in th["messages"] if m["from"] == "buyer" and (m.get("data") or {}).get("target_unit_price")]
+    theirs = [x["unit_price"] for x in th["quotes"]]
+    last_kind = next((m.get("kind") for m in reversed(th["messages"]) if m["from"] == "vendor"), "")
+    facts = {
+        "item": f"{req['quantity']:,} {req['unit']} of {req['label']} ({req.get('spec_text') or ''})",
+        "their prices so far, per unit, oldest first": ", ".join(inr(x) for x in theirs),
+        "their current price per unit": inr(price),
+        "our offers so far, per unit": ", ".join(inr(x) for x in ours) or "none yet (this is our first reply)",
+        "their last reply was": {"quotation": "their opening quotation", "revised_quotation": "a revised (lower) offer",
+                                 "final_offer": "what they call their FINAL / best price"}.get(last_kind, last_kind),
+        "freight": "included in the price" if q["freight_included"] else f"charged extra: {inr(q['freight'])} for the whole order",
+        "we already asked them to include freight": "yes" if th.get("asked_freight") else "no",
+        "their answer on freight": (None if not th.get("asked_freight") else "they now include freight (settled, don't ask again)" if q["freight_included"]
+                                    else f"they agreed to share it; now {inr(q['freight'])} (settled, don't ask again)" if q["freight"] < th["quotes"][0]["freight"] - 1
+                                    else "they did not agree to include it"),
+        "you are": f"{_people(inq, th['vendor_id'])[0].name} (buyer); you are writing TO {_people(inq, th['vendor_id'])[1].name} of {th['vendor_name']}",
+        "lowest competing offer (real, from another supplier)": inr(best_other) if best_other and best_other < price else None,
+        "order value at their price, before GST": inr(q["subtotal"]),
+        "payment terms they quoted": q.get("payment_terms") + (" (improved during negotiation)" if q.get("payment_terms") != th["quotes"][0].get("payment_terms") else ""),
+        "warranty": f"{q.get('warranty_months')} months" + (" (extended during negotiation)" if q.get("warranty_months", 0) > th["quotes"][0].get("warranty_months", 0) else ""),
+        "rounds we have countered so far": r,
+        "unit of sale": req["unit"].rstrip("s") or "unit",
+        "volume": f"{req['quantity']:,} {req['unit']}" + (" (a bulk order)" if req["quantity"] >= 10 and (req["unit"] not in ("units", "pcs", "nos") or req["quantity"] >= 500
+                                                                                                        or q["subtotal"] >= 300000) else ""),
+        "refusals after their final": max(0, th.get("refusals_after_final", -1)) if th.get("refusals_after_final") is not None else "they haven't said final",
+    }
+    conv = [{"role": m["from"], "text": m["text"]} for m in th["messages"] if m["from"] in ("buyer", "vendor")]
+    mv = brain.negotiate(facts, conv, ORG, NEGOTIATION_CAP, me=_people(inq, th["vendor_id"])[0].first)
+    if not mv:
+        return False
+    target = mv.get("target_unit_price")
+    floor_ok = max(opening * 0.8, (ours[-1] if ours else 0))
+    if mv["decision"] == "counter" and last_kind == "final_offer" and ours and price <= ours[-1] * 1.02:
+        mv = {**mv, "decision": "close", "message": None,
+              "reason": f"their final {inr(price)} is within 2% of our last offer {inr(ours[-1])}: accept it rather than squeeze further"}
+    if mv["decision"] == "counter" and (r >= NEGOTIATION_CAP or not target or not (floor_ok <= target < price)
+                                         or (ours and price <= ours[-1] * 1.01)):
+        if r >= NEGOTIATION_CAP or (ours and price <= ours[-1] * 1.01) or (target and target >= price):
+            why = (f"stopped after {r} rounds" if r >= NEGOTIATION_CAP else
+                   f"they're at {inr(price)}, within 1% of our last offer {inr(ours[-1])}: not worth another round" if ours and price <= ours[-1] * 1.01 else
+                   "nothing lower to ask for")
+            mv = {**mv, "decision": "close", "message": None, "reason": why}  # nothing left to ask for: take their price as their best
+        else:
+            return False  # an unusable price: use the fixed schedule this round
+    me, them = _people(inq, th["vendor_id"])
+    rr = voice.rng_for(inq["id"], th["vendor_id"], "llm-neg", len(th["messages"]))
+    reason = re.sub(r"\s+", " ", str(mv.get("reason") or "")).strip()[:200]
+    if mv["decision"] == "close":
+        th["status"] = "final"
+        th["closed_by_us"] = True
+        body = mv.get("message") if mv.get("message") and not set(brain._nums(mv["message"])) - set(brain._nums(f"{price} {price:,.0f} {inr(price)}")) \
+            and not brain.SHOPPING.search(mv["message"]) else None
+        unit_s = req["unit"].rstrip("s") or "unit"
+        if body and unit_s != "unit":
+            body = re.sub(r"\bper unit\b", f"per {unit_s}", re.sub(r"/unit\b", f"/{unit_s}", body))
+        if body:
+            _say(th, "buyer", voice._wrap(body, me, them, rr), at, kind="message", data={"decision": "close", "reason": reason, "by": "qwen"})
+        else:
+            _bsay(inq, th, voice.buyer_close, {"price": price, "unit": inq["requirement"]["unit"].rstrip("s") or "unit"}, at, "message", data={"decision": "close", "reason": reason})
+        _timeline(inq, f"Negotiation with {th['vendor_name']} closed at {inr(price)}/unit" + (f" ({reason})" if reason else ""), at)
+        return True
+    target = round(target, 2 if price < 100 else 0)
+    ask_freight = bool(mv.get("ask_freight")) and not q["freight_included"] and not th.get("asked_freight")
+    th["asked_freight"] = th.get("asked_freight") or ask_freight
+    if mv.get("message"):  # the greeting is added when it's wrapped: drop the model's own "Sneha," at the start
+        mv["message"] = re.sub(rf"^\s*(?:dear\s+|hi\s+|hello\s+)?{re.escape(them.first)}\s*(?:ji)?\s*[,!.:-]\s*", "", mv["message"], flags=re.I)
+        mv["message"] = mv["message"][:1].upper() + mv["message"][1:]
+    unit_s = req["unit"].rstrip("s") or "unit"
+    if mv.get("message") and unit_s != "unit":
+        mv["message"] = re.sub(r"\bper unit\b", f"per {unit_s}", re.sub(r"/unit\b", f"/{unit_s}", mv["message"]))
+    data = {"target_unit_price": target, "ask_freight_included": ask_freight, "reason": reason, "by": "qwen" if mv.get("message") else "template"}
+    if mv.get("message") and (str(int(target)) in brain._nums(mv["message"]) or f"{target:,.0f}".replace(",", "") in brain._nums(mv["message"])):
+        _say(th, "buyer", voice._wrap(mv["message"], me, them, rr), at, kind="counter_offer", data=data)
+    else:
+        comp = best_other if best_other and best_other < price else None
+        _bsay(inq, th, voice.buyer_counter, {"round": r, "price": price, "target": target, "competing": comp, "qty": req["quantity"],
+                                             "big": req["quantity"] >= 500 or q["subtotal"] >= 300000, "unit": req["unit"], "ask_freight": ask_freight},
+              at, "counter_offer", data=data)
+    th["buyer_rounds"] = r + 1
+    th["last_target"] = target
+    th["status"] = "negotiating"
+    _timeline(inq, f"Countered {th['vendor_name']} at {inr(target)}/unit (they're at {inr(price)})" + (f": {reason}" if reason else ""), at)
+    _ask_vendor(inq, th, {"type": "counter_offer", "rfq_id": inq["rfq"]["id"], "target_unit_price": target, "ask_freight_included": ask_freight}, at)
+    return True
 
 
 def _on_rfq_deadline(inq: dict[str, Any], at: datetime) -> None:
@@ -3079,6 +3465,26 @@ def _maybe_plan(inq: dict[str, Any], at: datetime) -> None:
 
 
 # ═════════════════════════════ planning (single or split order) ═════════════════════════════
+
+def _negotiation_summary(inq: dict[str, Any]) -> str:
+    """Every vendor's final price after negotiation, so the user sees the outcome without reading each conversation."""
+    unit_s = inq["requirement"]["unit"].rstrip("s") or "unit"
+    rows = []
+    for th in sorted(inq["threads"].values(), key=lambda x: x["quotes"][-1]["unit_price"] if x["quotes"] else 1e18):
+        if not th["quotes"]:
+            rows.append(f"| {th['vendor_name']} | – | – | {'declined' if th['status'] == 'declined' else 'no quotation'} |")
+            continue
+        q0, q = th["quotes"][0], th["quotes"][-1]
+        last_v = next((m.get("kind") for m in reversed(th["messages"]) if m["from"] == "vendor"), "")
+        how = ("agreed to our offer" if last_v == "accept" else "their final price" if last_v == "final_offer" or th.get("refusals_after_final", -1) >= 0
+               else "still negotiating" if th["status"] == "negotiating" else "best offer")
+        cut = q0["unit_price"] - q["unit_price"]
+        rows.append(f"| {th['vendor_name']} | {inr(q0['unit_price'])} | **{inr(q['unit_price'])}**" + (f" (−{inr(cut).replace('.00', '')})" if cut > 0 else "")
+                    + f" | {how}, {th['buyer_rounds']} round{'s' if th['buyer_rounds'] != 1 else ''}"
+                    + (", freight included" if q["freight_included"] else f", freight {inr(q['freight'])}") + " |")
+    return (f"**Final prices after negotiation** (per {unit_s}, before GST):\n\n| Vendor | Opening | Final | Outcome |\n|---|---|---|---|\n"
+            + "\n".join(rows))
+
 
 def _plan(inq: dict[str, Any], at: datetime, forced: bool = False) -> None:
     req = inq["requirement"]
@@ -3172,10 +3578,30 @@ def _plan(inq: dict[str, Any], at: datetime, forced: bool = False) -> None:
     for a in allocations:
         for p in a["preferences"]:
             head += f"\n- {a['vendor_name']}: {p['wish']} " + ("✓ available" if p["can_meet"] else "**not available** (preferred, not required)")
+    head += "\n\n" + _negotiation_summary(inq)
+    if (bl := _budget_line(inq, totals["total"])):
+        head += "\n\n" + bl
     head += f"\n\nNegotiation saved **{inr(savings)}** against the opening quotations. Shall I place the order?"
     if inq["plan"]["provisional"]:
         head = "Some vendors are still negotiating, so this plan is **provisional**.\n\n" + head
     post(inq["user"], head, card={"type": "plan", "data": inq["plan"]}, inquiry_id=inq["id"], gate_id=gate["id"], at=at, proactive=True)
+
+
+def _budget_line(inq: dict[str, Any], po_total: float) -> str:
+    """What this order does to the site budget: project-file spend plus POs already placed through KayaAI. Figures only from records."""
+    p = projects.get(inq.get("project_id") or (inq.get("draft") or {}).get("site"))
+    if not p or not p.get("budget_inr"):
+        return ""
+    ours = sum(o["total"] for o in project_orders(p["id"])[1])
+    left = p["budget_inr"] - p.get("spent_inr", 0) - ours
+    after = left - po_total
+    line = (f"**Budget, {p['short']}:** this order {_rs(po_total)}; {_rs(left)} of the {_rs(p['budget_inr'])} budget is left "
+            f"(project-file spend {_rs(p.get('spent_inr', 0))}" + (f" + {_rs(ours)} in KayaAI orders" if ours else "") + ").")
+    if after < 0:
+        return line + f" **This order would take the site {_rs(-after)} over budget**: check with the project manager before approving."
+    if after < 0.1 * p["budget_inr"]:
+        return line + f" After it, only {_rs(after)} ({round(100 * after / p['budget_inr'])}%) remains."
+    return line
 
 
 def _change_deadline(inq: dict[str, Any], new: datetime, t: datetime) -> None:
@@ -3811,6 +4237,29 @@ def portal_reply(vid: str, inquiry_id: str, action: str, text: str, f: dict[str,
             raise GateError(404, "No RFQ to this vendor in that inquiry.")
         text = (text or "").strip()[:3000]
         aw = th.get("awaiting")
+        if action == "message" and text and th.get("manual") and th["quotes"] and not aw and th["status"] in ("final", "negotiating", "quoted") \
+                and not any(state()["orders"][o]["vendor_id"] == vid for o in inq["order_ids"]):
+            mv = brain.read_vendor_reply(text, th["quotes"][-1]["unit_price"], th.get("last_target"), inq["requirement"]["unit"].rstrip("s") or "unit")
+            if mv["kind"] in ("revised", "final", "accept") and mv.get("price") and mv["price"] < th["quotes"][-1]["unit_price"]:
+                q = _manual_quote(inq, th, {"unit_price": mv["price"]}, t, len(th["quotes"]) + 1)
+                q["final"] = True
+                th.setdefault("closed_by_us", True)
+                _on_vendor_reply(inq, vid, {"text": text, "data": {"type": "final_offer", "quote": q, "by_person": True}, "voice": None}, t)
+                save()
+                return portal_view(vid)
+        if action == "message" and text and th.get("manual") and aw and aw["type"] == "counter_offer" and th["quotes"]:
+            # a vendor answering our offer in their own words: read it as a negotiation move and carry on
+            cur = th["quotes"][-1]["unit_price"]
+            mv = brain.read_vendor_reply(text, cur, aw.get("target_unit_price"), inq["requirement"]["unit"].rstrip("s") or "unit")
+            if mv["kind"] != "other":
+                if mv["kind"] == "decline":
+                    action, f = "regret", {}
+                else:
+                    action = {"accept": "accept", "revised": "revised_quotation", "final": "final_offer"}[mv["kind"]]
+                    f = {"unit_price": mv["price"]}
+                    if mv.get("freight_included") is not None:
+                        f["freight_included"] = mv["freight_included"]
+                _timeline(inq, f"{th['vendor_name']} wrote “{text[:80]}”: read as {mv['kind']}" + (f" at {inr(mv['price'])}" if mv.get("price") else ""), t)
         if action == "message":
             if not text:
                 raise GateError(422, "Write a message.")
