@@ -287,6 +287,19 @@ def _find_inquiry(user: str, text: str, statuses: Optional[set] = None) -> Optio
     return scored[0][2]
 
 
+def _draft_for(user: str, text: str, u: dict[str, Any], statuses: set) -> Optional[dict[str, Any]]:
+    """The request a message is about. The model read it with the conversation: a target it names that is a real open request
+    of this user wins. Otherwise the rules guess; a number in the message can't pick the request, because in "not 80, I need
+    800" the 800 is the NEW quantity (it would match an unrelated old draft of 800)."""
+    tgt = state()["inquiries"].get(u.get("target") or "")
+    if tgt and tgt["user"] == user and tgt["status"] in statuses:
+        return tgt
+    last = next((m.get("inquiry_id") for m in reversed(_chat(user)[:-1]) if m["role"] == "assistant" and m.get("inquiry_id")), None)
+    if last and (li := state()["inquiries"].get(last)) and li["status"] in statuses and not parse.find_product(text) and not re.search(r"INQ-\d", text, re.I):
+        return li  # nothing in the message names another request: it continues the one we were just talking about
+    return _find_inquiry(user, text, statuses)
+
+
 def _last_asked(user: str) -> Optional[dict[str, Any]]:
     """The inquiry whose approval was asked for MOST RECENTLY in this chat. A bare "yes" answers that question,
     never an older one that happens to still be pending (e.g. "search online?" must not approve a pending order)."""
@@ -549,7 +562,7 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                      if i["user"] == user and i["status"] == "collecting" and i["draft"].get("clarify")), None)
         # "I want to order …" starts a new request, never answers an old question
         fresh = meant == "new_requirement" or (bool(NEW_REQUEST.search(text)) and meant not in ("add_details", "change_item"))
-        if fresh and CORRECTION.search(text) and (od := _find_inquiry(user, text, {"collecting"})) and od["draft"].get("product_type"):
+        if fresh and CORRECTION.search(text) and (od := _draft_for(user, text, u, {"collecting"})) and od["draft"].get("product_type"):
             pt = parse.parse_requirement(text, t).get("product_type")
             same = (pt == od["draft"]["product_type"] or _same_thing(u.get("item") or "", od["draft"]["product_type"])
                     or not (pt or u.get("item")))
@@ -581,7 +594,7 @@ def _handle(actor: dict[str, Any], text: str) -> None:
             return
 
         req = parse.parse_requirement(text, t)
-        open_draft = _find_inquiry(user, text, {"collecting", "awaiting_rfq_approval", "no_match"})
+        open_draft = _draft_for(user, text, u, {"collecting", "awaiting_rfq_approval", "no_match"})
 
         if it in ("status", "trust", "delivery", "thread", "help"):
             return _answer(user, it, text)
@@ -1495,6 +1508,14 @@ def _timeliness(o: dict[str, Any]) -> str:
         return (f"vendor NOT late: delivered {took} day{'s' if took != 1 else ''} after receiving the PO. The goods still reached site after the "
                 f"needed-by date {_date(o['required_by'])} because OUR PO was placed late, on {_date(o['placed_at'])} ({(placed - need).days} days after that date)")
     late = (got - need).days if need else 0
+    vs_need = f"{late} days after our needed-by date {_date(o['required_by'])}" if late > 0 else (
+        f"{-late} days before our needed-by date {_date(o['required_by'])}" if need and late < 0 else "on our needed-by date" if need else "")
+    if o.get("promised"):
+        slip = (got - _dt(o["promised"]).date()).days
+        if slip > 0:  # both dates matter: the one they committed to, and the one we needed
+            return (f"late by {slip} day{'s' if slip != 1 else ''} against the date they committed to ({_date(o['promised'])})"
+                    + (f", but {vs_need}, so the site was not held up" if late <= 0 and need else f"; {vs_need}" if vs_need else ""))
+        return f"on time: {'on' if slip == 0 else f'{-slip} days before'} the {_date(o['promised'])} they committed to" + (f", {vs_need}" if vs_need else "")
     return f"{late} days late" if late > 0 else "on time"
 
 
@@ -3739,6 +3760,8 @@ def _delivery_checkin(o: dict[str, Any], at: datetime) -> None:
 
 
 def _on_delivery_status(o, inq, data, text, at):
+    if o["status"] == "delivered":
+        return  # a second "it's delivered" (their own notice and the answer to our check-in crossed): the first one stands
     stage = _stage_from_conversation(o, inq, inq["threads"][o["vendor_id"]], data, text, at)
     o["eta"] = data["eta"]
     o["checkins"].append({"at": _iso(at), "stage": stage, "eta": data["eta"], "text": text, "proactive": bool(data.get("proactive"))})

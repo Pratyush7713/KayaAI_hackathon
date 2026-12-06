@@ -1566,3 +1566,47 @@ def test_the_corrected_number_is_not_the_quantity(text, qty):
 
 def test_ordinal_choice_is_not_a_bare_quantity():
     assert parse.bare_quantity("1st") is None and parse.bare_quantity("the 2nd one") is None and parse.bare_quantity("200") == 200
+
+
+def test_a_delivery_is_recorded_once_even_if_two_delivered_messages_cross():
+    say("i want to order 1000 switch board of 15V and 3A")
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    say("yes")
+    ff(8)
+    say("yes")
+    inq = last_inquiry()
+    o = engine.state()["orders"][inq["order_ids"][0]]
+    ff(60)
+    assert o["status"] == "delivered"
+    first = o["delivered_at"]
+    engine._on_delivery_status(o, inq, {"stage": "delivered", "eta": first, "delivered_at": first}, "Delivered today.", engine.now())
+    hist = [h for h in engine.state()["history_overlay"][o["vendor_id"]] if h["order_ref"] == o["id"]]
+    assert len(hist) == 1 and o["delivered_at"] == first
+    assert sum(1 for m in engine._chat(PM["email"]) if f"**{o['id']}** delivered" in (m["text"] or "")) == 1
+
+
+def test_timeliness_names_both_the_committed_and_the_needed_date():
+    o = {"placed_at": "2028-12-01T10:00:00+00:00", "promised": "2028-12-31T10:00:00+00:00", "delivered_at": "2029-01-03T10:00:00+00:00",
+         "required_by": "2029-01-24T10:00:00+00:00"}
+    t = engine._timeliness(o)
+    assert "late by 3 days against the date they committed to" in t and "21 days before our needed-by date" in t and "not held up" in t
+    o["delivered_at"] = "2028-12-30T10:00:00+00:00"
+    assert engine._timeliness(o).startswith("on time: 1 days before") or engine._timeliness(o).startswith("on time")
+
+
+def test_recall_answer_may_not_deny_a_missed_commitment(monkeypatch):
+    monkeypatch.setattr(brain, "available", lambda: True)
+    said = iter(["No, the vendor was not late.", "Yes, they were late by 3 days against their committed date, but the site was not held up."])
+    monkeypatch.setattr(brain, "_chat", lambda *a, **k: next(said))
+    rec = "PO-1: delivered on 03 Jan 2029, late by 3 days against the date they committed to (31 Dec 2028), but 21 days before our needed-by date"
+    assert brain.recall_answer("was the vendor late?", rec, "Arjun", "Org").startswith("Yes, they were late by 3 days")
+
+
+def test_a_correction_goes_to_the_request_just_discussed_not_an_old_one_with_that_number():
+    say("i want to order 800 switch board of 15V and 3A")  # an old draft of 800, left open
+    old = last_inquiry()
+    say("I want to order 80 LED panel lights for the Hinjewadi data centre in 5 weeks")
+    new = last_inquiry()
+    assert new["id"] != old["id"] and new["draft"]["quantity"] == 80
+    say("sorry, not 80, I need 800")
+    assert new["draft"]["quantity"] == 800 and old["draft"]["quantity"] == 800 and len(engine.state()["inquiries"]) == 2

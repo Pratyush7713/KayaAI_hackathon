@@ -355,9 +355,15 @@ and never calculate anything (no totals, sums or differences). Earlier chat mess
 "according to the records" about something that is only in the chat, and mention a problem, complaint or defect only if the RECORDS list it.
 Answer THE QUESTION ASKED first and directly (e.g. "were any damaged?" -> say whether the records show damage; "which vendor was late?"
 -> name it, or say none was). A record that says "vendor NOT late" means that vendor was not late, whatever else it says.
+A record that says "late by N days against the date they committed to" means YES, that vendor WAS late by N days: say so first,
+then say whether our site was held up (before or after our needed-by date).
 If the RECORDS don't answer the question, say so plainly. End with one short, natural offer of help that fits (no promises of later action).
 RECORDS:
 {records}"""
+
+
+LATE_DENIED = re.compile(r"\b(not late|wasn'?t late|weren'?t late|were not late|was not late|no vendors? (?:was|were) late|none of the vendors (?:was|were) late|"
+                         r"^no\b[^.]*\bon time|delivered on time)\b", re.I | re.M)
 
 
 def recall_answer(text: str, records: str, user: str, org: str, history: Optional[list] = None) -> Optional[str]:
@@ -378,9 +384,15 @@ def recall_answer(text: str, records: str, user: str, org: str, history: Optiona
         problem = re.compile(r"defect|damag|broken|faulty|complain|refund|replac", re.I)
         # no problem the records don't show; if they asked about one, the answer may only say there's none on record
         unbacked = problem.search(out or "") and not problem.search(records) and not (problem.search(text) and re.search(r"\b(no|not|none|nothing)\b", out or "", re.I))
-        if out and len(out) <= 1500 and set(_nums(out)) <= allowed and not PROMISE.search(out) and not unbacked:
+        # a vendor that missed the date it committed to was late, even if our site wasn't held up
+        denies = bool(re.search(r"against the date they committed to", records)) and bool(LATE_DENIED.search(out or ""))
+        if out and len(out) <= 1500 and set(_nums(out)) <= allowed and not PROMISE.search(out) and not unbacked and not denies:
             return out
-        log.info("recall answer rejected (numbers not in records: %s)", set(_nums(out or "")) - allowed)
+        if denies:
+            msgs += [{"role": "assistant", "content": out},
+                     {"role": "user", "content": "That's wrong: the record says the vendor was late against the date they committed to. "
+                                                 "Answer my question again: say they were late and by how much, then whether the site was held up."}]
+        log.info("recall answer rejected (numbers not in records: %s; denied lateness: %s)", set(_nums(out or "")) - allowed, denies)
     return None
 
 
