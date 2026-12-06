@@ -1,0 +1,53 @@
+{
+ "x_desk_table": {
+  "label": "Desk table",
+  "unit": "units",
+  "hsn": "9403",
+  "gst_pct": 18,
+  "aliases": [
+   "desk",
+   "desk table",
+   "desk table, 750 mm x 1200 mm, 2.5 cm thick, pine wood",
+   "table"
+  ],
+  "rules": {},
+  "learned": true,
+  "domain": "other",
+  "related": [],
+  "reference_price": 5000.0,
+  "unit_weight_kg": 30.0,
+  "spec_hints": [
+   "size",
+   "wood type",
+   "thickness"
+  ],
+  "source": "Identified by the local AI model; price, HSN and GST are estimates",
+  "osm_shop": "furniture",
+  "search_terms": "desk table wholesale"
+ },
+ "x_office_chair": {
+  "label": "Office chair",
+  "unit": "units",
+  "hsn": "9403",
+  "gst_pct": 18,
+  "aliases": [
+   "chair",
+   "office chair",
+   "office chairs"
+  ],
+  "rules": {},
+  "learned": true,
+  "domain": "other",
+  "related": [],
+  "reference_price": 4000.0,
+  "unit_weight_kg": 5.0,
+  "spec_hints": [
+   "material",
+   "color",
+   "type (swivel, straight, etc.)"
+  ],
+  "source": "Identified by the local AI model; its price estimate was implausible, so a rough default is used. HSN and GST are estimates",
+  "osm_shop": "furniture",
+  "search_terms": "office chair wholesale supplier"
+ }
+}

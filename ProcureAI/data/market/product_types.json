@@ -1,0 +1,132 @@
+{
+ "switch_board": {
+  "label": "Modular switch board",
+  "unit": "units",
+  "hsn": "8536",
+  "gst_pct": 18,
+  "aliases": [
+   "switch board",
+   "switchboard",
+   "switch-board",
+   "switch panel",
+   "switch plate"
+  ],
+  "rules": {
+   "voltage_v": "min",
+   "current_a": "min",
+   "supply": "exact",
+   "modules": "min"
+  }
+ },
+ "switch": {
+  "label": "Modular switch",
+  "unit": "units",
+  "hsn": "8536",
+  "gst_pct": 18,
+  "aliases": [
+   "modular switch",
+   "switch",
+   "switches"
+  ],
+  "rules": {
+   "voltage_v": "min",
+   "current_a": "min",
+   "supply": "exact"
+  }
+ },
+ "mcb": {
+  "label": "MCB",
+  "unit": "units",
+  "hsn": "8536",
+  "gst_pct": 18,
+  "aliases": [
+   "mcb",
+   "mcbs",
+   "miniature circuit breaker"
+  ],
+  "rules": {
+   "current_a": "exact",
+   "poles": "exact",
+   "breaking_ka": "min",
+   "voltage_v": "min"
+  }
+ },
+ "mccb": {
+  "label": "MCCB",
+  "unit": "units",
+  "hsn": "8536",
+  "gst_pct": 18,
+  "aliases": [
+   "mccb",
+   "mccbs",
+   "moulded case circuit breaker"
+  ],
+  "rules": {
+   "current_a": "exact",
+   "poles": "exact",
+   "breaking_ka": "min",
+   "voltage_v": "min"
+  }
+ },
+ "distribution_board": {
+  "label": "Distribution board",
+  "unit": "units",
+  "hsn": "8537",
+  "gst_pct": 18,
+  "aliases": [
+   "distribution board",
+   "db box",
+   "distribution boards"
+  ],
+  "rules": {
+   "ways": "min",
+   "phase": "exact"
+  }
+ },
+ "cable": {
+  "label": "Copper armoured cable",
+  "unit": "m",
+  "hsn": "8544",
+  "gst_pct": 18,
+  "aliases": [
+   "cable",
+   "cables",
+   "copper cable",
+   "armoured cable"
+  ],
+  "rules": {
+   "size_sqmm": "exact",
+   "cores": "exact"
+  }
+ },
+ "led_panel": {
+  "label": "LED panel light",
+  "unit": "units",
+  "hsn": "9405",
+  "gst_pct": 12,
+  "aliases": [
+   "led panel",
+   "led panels",
+   "panel light",
+   "led light",
+   "led lights"
+  ],
+  "rules": {
+   "watt": "exact"
+  }
+ },
+ "ups": {
+  "label": "Online UPS",
+  "unit": "units",
+  "hsn": "8504",
+  "gst_pct": 18,
+  "aliases": [
+   "ups",
+   "online ups",
+   "ups system"
+  ],
+  "rules": {
+   "kva": "min"
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "note": "Synthetic projects of the demo company. Areas and pincodes are real; plot numbers, buildings, people and budgets are made up.",
+ "projects": [
+  {
+   "id": "PRJ-PUN-01", "name": "Hinjewadi Data Centre, Phase 1", "short": "Hinjewadi DC", "aliases": ["hinjewadi", "hinjewadi dc", "data centre pune", "data center pune"],
+   "type": "Data centre", "status": "Running", "city": "Pune", "state": "Maharashtra",
+   "address": "Plot 21, Phase 3, Rajiv Gandhi Infotech Park, Hinjewadi, Pune, Maharashtra", "pincode": "411057", "lat": 18.5886, "lon": 73.6935,
+   "site_manager": "Rohan Iyer", "receiving": "Gate 2, Mon-Sat 09:00-18:00. Forklift and loading dock available; trucks up to 32 ft.",
+   "start": "2026-06-01", "end": "2027-08-31", "progress_pct": 46, "budget_inr": 480000000, "spent_inr": 196000000,
+   "phase": "Electrical fit-out", "description": "Tier III colocation hall, 6 MW IT load. LV distribution, UPS, cabling and site-office packages.",
+   "packages": ["LV distribution", "UPS", "Power cabling", "Lighting", "Site office furniture"]
+  },
+  {
+   "id": "PRJ-PUN-02", "name": "Chakan Warehouse & Office Block", "short": "Chakan warehouse", "aliases": ["chakan", "chakan warehouse", "chakan midc"],
+   "type": "Warehouse", "status": "Running", "city": "Pune", "state": "Maharashtra",
+   "address": "Gat No. 112, Chakan MIDC Phase 2, Khed, Pune, Maharashtra", "pincode": "410501", "lat": 18.7606, "lon": 73.8636,
+   "site_manager": "Sneha Kulkarni", "receiving": "Main gate, Mon-Sat 08:30-17:30. No entry for heavy vehicles 12:00-14:00 (MIDC rule).",
+   "start": "2026-09-15", "end": "2027-05-31", "progress_pct": 22, "budget_inr": 165000000, "spent_inr": 31000000,
+   "phase": "Structure and MEP rough-in", "description": "40,000 sq ft warehouse with a two-floor office block; switchgear, lighting and office interiors.",
+   "packages": ["Switchgear", "Lighting", "Office interiors", "Cabling"]
+  },
+  {
+   "id": "PRJ-MUM-03", "name": "BKC Corporate Office Fit-out", "short": "BKC office", "aliases": ["bkc", "bandra kurla", "bkc office", "head office"],
+   "type": "Office fit-out", "status": "Planned", "city": "Mumbai", "state": "Maharashtra",
+   "address": "Level 9, Tower B, G Block, Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra", "pincode": "400051", "lat": 19.0660, "lon": 72.8656,
+   "site_manager": "Aditya Menon", "receiving": "Service lift via basement B2, 22:00-06:00 only (building rule). Book the slot 24 h ahead.",
+   "start": "2027-01-15", "end": "2027-04-30", "progress_pct": 0, "budget_inr": 62000000, "spent_inr": 0,
+   "phase": "Design sign-off", "description": "Fit-out of 18,000 sq ft for the new head office: furniture, lighting, data and power.",
+   "packages": ["Furniture", "Lighting", "Modular switches", "Data cabling"]
+  },
+  {
+   "id": "PRJ-CHE-04", "name": "Sriperumbudur 33/11 kV Substation Upgrade", "short": "Sriperumbudur substation", "aliases": ["sriperumbudur", "substation", "sipcot"],
+   "type": "Substation", "status": "Running", "city": "Chennai", "state": "Tamil Nadu",
+   "address": "SIPCOT Industrial Park, Sriperumbudur, Kanchipuram district, Tamil Nadu", "pincode": "602105", "lat": 12.9675, "lon": 79.9428,
+   "site_manager": "Karthik Raman", "receiving": "Site store near Gate 1, Mon-Sat 08:00-17:00. Safety induction needed for drivers.",
+   "start": "2026-07-15", "end": "2027-03-31", "progress_pct": 64, "budget_inr": 125000000, "spent_inr": 81000000,
+   "phase": "Panel installation", "description": "Replacement of incomer breakers and LV distribution boards.",
+   "packages": ["MCCB", "Distribution boards", "Power cabling"]
+  },
+  {
+   "id": "PRJ-BLR-05", "name": "Whitefield Campus Cooling Retrofit", "short": "Whitefield campus", "aliases": ["whitefield", "epip", "cooling retrofit"],
+   "type": "Retrofit", "status": "Planned", "city": "Bengaluru", "state": "Karnataka",
+   "address": "EPIP Zone, Whitefield, Bengaluru, Karnataka", "pincode": "560066", "lat": 12.9784, "lon": 77.7230,
+   "site_manager": "Divya Rao", "receiving": "Campus stores, Mon-Fri 09:30-17:30. Gate pass from facilities a day ahead.",
+   "start": "2027-02-01", "end": "2027-09-30", "progress_pct": 0, "budget_inr": 82000000, "spent_inr": 0,
+   "phase": "Tendering", "description": "Chiller plant retrofit with new MCC panels and UPS for controls.",
+   "packages": ["MCC panels", "UPS", "Cabling"]
+  },
+  {
+   "id": "PRJ-HYD-06", "name": "Gachibowli Edge Data Centre", "short": "Gachibowli DC", "aliases": ["gachibowli", "nanakramguda", "edge dc", "financial district"],
+   "type": "Data centre", "status": "Running", "city": "Hyderabad", "state": "Telangana",
+   "address": "Survey No. 83, Financial District, Nanakramguda, Hyderabad, Telangana", "pincode": "500032", "lat": 17.4156, "lon": 78.3436,
+   "site_manager": "Farhan Ali", "receiving": "Gate 3, all days 08:00-20:00. Unloading bay with hydraulic platform.",
+   "start": "2026-04-01", "end": "2027-01-31", "progress_pct": 81, "budget_inr": 210000000, "spent_inr": 168000000,
+   "phase": "Commissioning", "description": "1.5 MW edge facility; final UPS, lighting and switchgear packages.",
+   "packages": ["UPS", "Switchgear", "Lighting"]
+  },
+  {
+   "id": "PRJ-NOI-07", "name": "Noida Sector 62 Office Refurbishment", "short": "Noida office", "aliases": ["noida office", "sector 62"],
+   "type": "Office fit-out", "status": "Completed", "city": "Noida", "state": "Uttar Pradesh",
+   "address": "A-24, Sector 62, Noida, Uttar Pradesh", "pincode": "201309", "lat": 28.6270, "lon": 77.3650,
+   "site_manager": "Pooja Verma", "receiving": "Closed: project handed over.",
+   "start": "2026-03-01", "end": "2026-10-31", "progress_pct": 100, "budget_inr": 28000000, "spent_inr": 26400000,
+   "phase": "Handed over", "description": "Refurbishment of the regional office: lighting, switches and furniture.",
+   "packages": ["Lighting", "Modular switches", "Furniture"]
+  }
+ ]
+}

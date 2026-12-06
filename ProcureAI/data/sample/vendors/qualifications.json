@@ -1,0 +1,138 @@
+{
+  "VEN-ALPHA": [
+    {
+      "doc_id": "QA-A-REG",
+      "doc_type": "registration",
+      "title": "Certificate of Incorporation – Nexus Switchgear Pvt Ltd",
+      "issuer": "MCA Demo Registry",
+      "valid_until": null,
+      "status": "VERIFIED",
+      "source_file": "sample/qual/nexus_incorporation.txt",
+      "page": 1,
+      "excerpt": "Incorporated under Companies Act (demo record)"
+    },
+    {
+      "doc_id": "QA-A-CERT",
+      "doc_type": "certification",
+      "title": "IEC 60947",
+      "issuer": "Demo Certification Body",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/nexus_iec.txt",
+      "page": 1,
+      "excerpt": "Product family certified to IEC 60947-2"
+    },
+    {
+      "doc_id": "QA-A-SAFE",
+      "doc_type": "safety",
+      "title": "ISO 45001 (demo)",
+      "issuer": "Demo Safety Registrar",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/nexus_safety.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-A-EXP",
+      "doc_type": "experience",
+      "title": "Data center LV package – Project Helios (demo)",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/nexus_experience.txt",
+      "page": 1,
+      "excerpt": "Supplied 4P MCCBs for Tier III facility (synthetic)"
+    }
+  ],
+  "VEN-BETA": [
+    {
+      "doc_id": "QA-B-REG",
+      "doc_type": "registration",
+      "title": "GST / Trade registration – VoltEdge Distributors",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/voltedge_reg.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-B-CERT",
+      "doc_type": "certification",
+      "title": "ISO 9001",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/voltedge_iso.txt",
+      "page": 1
+    }
+  ],
+  "VEN-GAMMA": [
+    {
+      "doc_id": "QA-G-REG",
+      "doc_type": "registration",
+      "title": "Certificate of Incorporation – Aether Power",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/aether_reg.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-G-CERT",
+      "doc_type": "certification",
+      "title": "ISO 9001",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/aether_iso.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-G-FIN",
+      "doc_type": "financial",
+      "title": "Audited summary FY demo",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/aether_fin.txt",
+      "page": 2,
+      "excerpt": "Demo financial extract – not real accounts"
+    }
+  ],
+  "VEN-EPSILON": [
+    {
+      "doc_id": "QA-E-REG",
+      "doc_type": "registration",
+      "title": "Incorporation – GridSafe Controls Ltd",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_reg.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-E-CERT",
+      "doc_type": "certification",
+      "title": "IEC 60947",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_iec.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-E-CERT2",
+      "doc_type": "certification",
+      "title": "BIS",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_bis.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-E-SAFE",
+      "doc_type": "safety",
+      "title": "Safety policy attestation (demo)",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_safety.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-E-EXP",
+      "doc_type": "experience",
+      "title": "Hyperscale campus switchgear package (demo)",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_experience.txt",
+      "page": 1
+    },
+    {
+      "doc_id": "QA-E-FIN",
+      "doc_type": "financial",
+      "title": "Bank solvency letter (demo)",
+      "status": "VERIFIED",
+      "source_file": "sample/qual/gridsafe_fin.txt",
+      "page": 1
+    }
+  ]
+}

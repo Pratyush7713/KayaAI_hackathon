@@ -1,0 +1,19 @@
+DEMO DATA CENTER – TECHNICAL SPECIFICATION (SYNTHETIC)
+Document: SPEC-EL-SW-001
+Page 1
+
+Package: Low Voltage Electrical Switches / MCCB
+Quantity: 100 units
+
+Technical requirements:
+- Rated operational voltage: 415 V
+- Rated current: 100 A
+- Number of poles: 4
+- Ultimate breaking capacity (Icu): minimum 25 kA
+- Standard: IEC 60947
+
+Commercial:
+- Required delivery: within 30 days of PO
+- Delivery location: Project Site – Demo DC
+
+Note: This file is synthetic sample data for ProcureAI evaluation.

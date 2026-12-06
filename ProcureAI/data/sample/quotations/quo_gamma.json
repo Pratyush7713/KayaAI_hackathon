@@ -1,0 +1,22 @@
+{
+  "quotation_id": "QUO-GAMMA-001",
+  "vendor_id": "VEN-GAMMA",
+  "vendor_name": "Aether Power Components",
+  "currency": "INR",
+  "unit_price": 4900,
+  "quantity": 100,
+  "base_total": 490000,
+  "taxes": 88200,
+  "tax_rate_pct": 18,
+  "transportation": 15000,
+  "transportation_included": false,
+  "installation": 25000,
+  "installation_included": false,
+  "warranty_months": 24,
+  "payment_terms": "50% advance, 50% before dispatch",
+  "delivery_days": 28,
+  "product_model": "AE-BRK-100-18",
+  "exclusions": [],
+  "conditions": ["Subject to stock confirmation"],
+  "source_document": "data/sample/quotations/quo_gamma.txt"
+}

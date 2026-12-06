@@ -1,0 +1,46 @@
+{
+  "requirement_id": "REQ-DC-SW-100",
+  "project_id": "PRJ-DATACENTER-01",
+  "project_name": "Demo Data Center Phase 1",
+  "product": "Electrical Switch",
+  "product_category": "electrical switch",
+  "quantity": 100,
+  "unit": "units",
+  "specifications": {
+    "voltage": {
+      "name": "voltage",
+      "display_name": "Rated voltage",
+      "value": {"value": 415, "unit": "V", "raw_text": "415 V", "extraction_confidence": 0.98, "validated": true},
+      "comparison_rule": "exact",
+      "mandatory": true
+    },
+    "current_rating": {
+      "name": "current_rating",
+      "display_name": "Rated current",
+      "value": {"value": 100, "unit": "A", "raw_text": "100 A", "extraction_confidence": 0.98, "validated": true},
+      "comparison_rule": "exact",
+      "mandatory": true
+    },
+    "poles": {
+      "name": "poles",
+      "display_name": "Number of poles",
+      "value": {"value": 4, "unit": null, "raw_text": "4P", "extraction_confidence": 0.99, "validated": true},
+      "comparison_rule": "exact",
+      "mandatory": true
+    },
+    "breaking_capacity": {
+      "name": "breaking_capacity",
+      "display_name": "Breaking capacity",
+      "value": {"value": 25, "unit": "kA", "raw_text": "25 kA min", "extraction_confidence": 0.95, "validated": true},
+      "comparison_rule": "min",
+      "mandatory": true
+    }
+  },
+  "required_certifications": ["IEC 60947"],
+  "delivery_deadline_days": 30,
+  "budget": null,
+  "currency": "INR",
+  "delivery_location": "Project Site – Demo DC",
+  "human_confirmation_required": false,
+  "source_documents": ["data/sample/requirements/switch_spec.txt"]
+}

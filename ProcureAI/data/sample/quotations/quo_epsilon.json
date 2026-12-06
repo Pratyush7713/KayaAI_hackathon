@@ -1,0 +1,22 @@
+{
+  "quotation_id": "QUO-EPSILON-001",
+  "vendor_id": "VEN-EPSILON",
+  "vendor_name": "GridSafe Controls Ltd",
+  "currency": "INR",
+  "unit_price": 5200,
+  "quantity": 100,
+  "base_total": 520000,
+  "taxes": 93600,
+  "tax_rate_pct": 18,
+  "transportation": 18000,
+  "transportation_included": false,
+  "installation": 0,
+  "installation_included": true,
+  "warranty_months": 36,
+  "payment_terms": "Net 45",
+  "delivery_days": 22,
+  "product_model": "GS-LV-4P-100-36",
+  "exclusions": [],
+  "conditions": [],
+  "source_document": "data/sample/quotations/quo_epsilon.txt"
+}

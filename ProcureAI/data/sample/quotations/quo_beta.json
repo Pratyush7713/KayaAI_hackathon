@@ -1,0 +1,23 @@
+{
+  "quotation_id": "QUO-BETA-001",
+  "vendor_id": "VEN-BETA",
+  "vendor_name": "VoltEdge Distributors",
+  "currency": "INR",
+  "unit_price": 4700,
+  "quantity": 100,
+  "base_total": 470000,
+  "tax_rate_pct": 18,
+  "taxes": 84600,
+  "transportation": 40000,
+  "transportation_included": false,
+  "installation_included": false,
+  "installation": null,
+  "warranty_months": 12,
+  "payment_terms": "100% against delivery",
+  "delivery_days": 45,
+  "validity_days": 15,
+  "product_model": "NX-SW-4P-100-25",
+  "exclusions": ["Installation", "Site testing"],
+  "conditions": ["Transportation charged extra"],
+  "source_document": "data/sample/quotations/quo_beta.txt"
+}

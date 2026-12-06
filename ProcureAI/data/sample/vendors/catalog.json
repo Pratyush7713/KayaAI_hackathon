@@ -1,0 +1,179 @@
+{
+  "dataset": "ProcureAI synthetic electrical catalogue v1",
+  "built_how": "Hand-authored demo data for offline procurement agents. See DATASET.md.",
+  "vendors": [
+    {
+      "vendor_id": "VEN-ALPHA",
+      "company_name": "Nexus Switchgear Pvt Ltd",
+      "website": "https://example.com/nexus-switchgear",
+      "role": "manufacturer",
+      "categories": [
+        "electrical switch",
+        "lv switchgear",
+        "mccb"
+      ],
+      "location": "Pune, Maharashtra",
+      "country": "IN",
+      "contact_email": "sales@nexus-switchgear.example",
+      "contact_phone": "+91-20-0000-1001",
+      "certifications": [
+        "ISO 9001",
+        "IEC 60947"
+      ],
+      "source_note": "Synthetic manufacturer record for demo catalogue"
+    },
+    {
+      "vendor_id": "VEN-BETA",
+      "company_name": "VoltEdge Distributors",
+      "website": "https://example.com/voltedge",
+      "role": "distributor",
+      "categories": [
+        "electrical switch",
+        "distribution boards"
+      ],
+      "location": "Bengaluru, Karnataka",
+      "country": "IN",
+      "contact_email": "rfq@voltedge.example",
+      "contact_phone": "+91-80-0000-2002",
+      "certifications": [
+        "ISO 9001"
+      ],
+      "source_note": "Synthetic authorized distributor record"
+    },
+    {
+      "vendor_id": "VEN-GAMMA",
+      "company_name": "Aether Power Components",
+      "website": "https://example.com/aether-power",
+      "role": "manufacturer",
+      "categories": [
+        "electrical switch",
+        "acb",
+        "mccb"
+      ],
+      "location": "Chennai, Tamil Nadu",
+      "country": "IN",
+      "contact_email": "tenders@aether-power.example",
+      "contact_phone": "+91-44-0000-3003",
+      "certifications": [
+        "ISO 9001",
+        "ISO 14001"
+      ],
+      "source_note": "Synthetic manufacturer with partial compliance for demo"
+    },
+    {
+      "vendor_id": "VEN-DELTA",
+      "company_name": "CopperLine Electrical Supplies",
+      "website": "https://example.com/copperline",
+      "role": "distributor",
+      "categories": [
+        "cables",
+        "conduits"
+      ],
+      "location": "Delhi",
+      "country": "IN",
+      "contact_email": "info@copperline.example",
+      "certifications": [],
+      "source_note": "Out-of-category vendor to test filtering"
+    },
+    {
+      "vendor_id": "VEN-EPSILON",
+      "company_name": "GridSafe Controls Ltd",
+      "website": "https://example.com/gridsafe",
+      "role": "both",
+      "categories": [
+        "electrical switch",
+        "ats",
+        "lv switchgear"
+      ],
+      "location": "Hyderabad, Telangana",
+      "country": "IN",
+      "contact_email": "bids@gridsafe.example",
+      "certifications": [
+        "ISO 9001",
+        "IEC 60947",
+        "BIS"
+      ],
+      "source_note": "Synthetic dual-role supplier"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "PRD-NX-4P100",
+      "vendor_id": "VEN-ALPHA",
+      "manufacturer": "Nexus Switchgear",
+      "model_number": "NX-SW-4P-100-25",
+      "product_name": "4 Pole MCCB 100A 25kA",
+      "category": "electrical switch",
+      "specifications": {
+        "voltage": 415,
+        "current_rating": 100,
+        "poles": 4,
+        "breaking_capacity": 25
+      },
+      "certifications": [
+        "IEC 60947-2",
+        "BIS"
+      ],
+      "datasheet_ref": "data/sample/datasheets/nexus_datasheet.txt",
+      "source_note": "Synthetic datasheet parameters matching project spec"
+    },
+    {
+      "product_id": "PRD-VE-4P100",
+      "vendor_id": "VEN-BETA",
+      "manufacturer": "Nexus Switchgear",
+      "model_number": "NX-SW-4P-100-25",
+      "product_name": "Nexus 4P 100A (distributed)",
+      "category": "electrical switch",
+      "specifications": {
+        "voltage": 415,
+        "current_rating": 100,
+        "poles": 4,
+        "breaking_capacity": 25
+      },
+      "certifications": [
+        "IEC 60947-2"
+      ],
+      "datasheet_ref": "data/sample/datasheets/voltedge_cover.txt",
+      "source_note": "Distributor offering same manufacturer model"
+    },
+    {
+      "product_id": "PRD-AE-4P100",
+      "vendor_id": "VEN-GAMMA",
+      "manufacturer": "Aether Power",
+      "model_number": "AE-BRK-100-18",
+      "product_name": "Aether Breaker 100A 18kA",
+      "category": "electrical switch",
+      "specifications": {
+        "voltage": 415,
+        "current_rating": 100,
+        "poles": 4,
+        "breaking_capacity": 18
+      },
+      "certifications": [
+        "IEC 60947-2"
+      ],
+      "datasheet_ref": "data/sample/datasheets/aether_datasheet.txt",
+      "source_note": "Intentional breaking_capacity shortfall for compliance demo"
+    },
+    {
+      "product_id": "PRD-GS-4P100",
+      "vendor_id": "VEN-EPSILON",
+      "manufacturer": "GridSafe",
+      "model_number": "GS-LV-4P-100-36",
+      "product_name": "GridSafe LV Switch 100A 36kA",
+      "category": "electrical switch",
+      "specifications": {
+        "voltage": 415,
+        "current_rating": 100,
+        "poles": 4,
+        "breaking_capacity": 36
+      },
+      "certifications": [
+        "IEC 60947-2",
+        "BIS"
+      ],
+      "datasheet_ref": "data/sample/datasheets/gridsafe_datasheet.txt",
+      "source_note": "Higher breaking capacity equivalent alternative"
+    }
+  ]
+}

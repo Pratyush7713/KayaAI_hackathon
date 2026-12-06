@@ -1,0 +1,23 @@
+{
+  "quotation_id": "QUO-ALPHA-001",
+  "vendor_id": "VEN-ALPHA",
+  "vendor_name": "Nexus Switchgear Pvt Ltd",
+  "currency": "INR",
+  "unit_price": 5000,
+  "quantity": 100,
+  "base_total": 500000,
+  "tax_rate_pct": 18,
+  "taxes": 90000,
+  "transportation": 20000,
+  "transportation_included": false,
+  "installation": 0,
+  "installation_included": true,
+  "warranty_months": 24,
+  "payment_terms": "30% advance, 70% against delivery",
+  "delivery_days": 20,
+  "validity_days": 30,
+  "product_model": "NX-SW-4P-100-25",
+  "exclusions": [],
+  "conditions": ["Price firm for 30 days"],
+  "source_document": "data/sample/quotations/quo_alpha.txt"
+}

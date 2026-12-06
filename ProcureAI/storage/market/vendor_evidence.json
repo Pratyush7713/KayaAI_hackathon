@@ -1,0 +1,25 @@
+{
+ "ONL-88FC65": [
+  {
+   "id": "EV-261205121415",
+   "added_at": "2026-12-05T12:14:15",
+   "added_by": "Arjun Rao",
+   "source": "Justdial",
+   "url": null,
+   "text": "4.9/5 Justdial · 200 votes\nService Rd, Shindevadi, Maharashtra 412205\n097646 12353",
+   "ratings": [
+    {
+     "source": "Justdial",
+     "value": 4.9,
+     "best": 5,
+     "count": 200
+    }
+   ],
+   "reviews": [],
+   "phones": [
+    "097646 12353"
+   ],
+   "address": "Service Rd, Shindevadi, Maharashtra 412205"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "vendor_id": "VEN-ALPHA",
+    "vendor_name": "Nexus Switchgear Pvt Ltd",
+    "quotation_id": "QUO-ALPHA-001",
+    "product_model": "NX-SW-4P-100-25",
+    "certifications": ["IEC 60947", "BIS"],
+    "source_document": "data/sample/datasheets/nexus_datasheet.txt",
+    "offered_parameters": {
+      "voltage": {"name": "voltage", "value": 415, "unit": "V", "raw_text": "Ue 415 V", "evidence": {"source_type": "document", "file_name": "nexus_datasheet.txt", "page": 2, "excerpt": "Rated operational voltage Ue: 415 V"}},
+      "current_rating": {"name": "current_rating", "value": 100, "unit": "A", "raw_text": "In 100 A", "evidence": {"source_type": "document", "file_name": "nexus_datasheet.txt", "page": 2, "excerpt": "Rated current In: 100 A"}},
+      "poles": {"name": "poles", "value": 4, "unit": null, "raw_text": "4P", "evidence": {"source_type": "document", "file_name": "nexus_datasheet.txt", "page": 1, "excerpt": "Poles: 4"}},
+      "breaking_capacity": {"name": "breaking_capacity", "value": 25, "unit": "kA", "raw_text": "Icu 25 kA", "evidence": {"source_type": "document", "file_name": "nexus_datasheet.txt", "page": 3, "excerpt": "Ultimate breaking capacity Icu: 25 kA"}}
+    }
+  },
+  {
+    "vendor_id": "VEN-BETA",
+    "vendor_name": "VoltEdge Distributors",
+    "quotation_id": "QUO-BETA-001",
+    "product_model": "NX-SW-4P-100-25",
+    "certifications": ["IEC 60947"],
+    "source_document": "data/sample/datasheets/voltedge_cover.txt",
+    "offered_parameters": {
+      "voltage": {"name": "voltage", "value": 415, "unit": "V", "evidence": {"source_type": "document", "file_name": "voltedge_cover.txt", "page": 1, "excerpt": "Offers Nexus NX-SW-4P-100-25 @ 415V"}},
+      "current_rating": {"name": "current_rating", "value": 100, "unit": "A", "evidence": {"source_type": "document", "file_name": "voltedge_cover.txt", "page": 1, "excerpt": "100 A"}},
+      "poles": {"name": "poles", "value": 4, "evidence": {"source_type": "document", "file_name": "voltedge_cover.txt", "page": 1, "excerpt": "4 pole"}},
+      "breaking_capacity": {"name": "breaking_capacity", "value": 25, "unit": "kA", "evidence": {"source_type": "document", "file_name": "voltedge_cover.txt", "page": 1, "excerpt": "25 kA Icu"}}
+    }
+  },
+  {
+    "vendor_id": "VEN-GAMMA",
+    "vendor_name": "Aether Power Components",
+    "quotation_id": "QUO-GAMMA-001",
+    "product_model": "AE-BRK-100-18",
+    "certifications": ["IEC 60947"],
+    "source_document": "data/sample/datasheets/aether_datasheet.txt",
+    "offered_parameters": {
+      "voltage": {"name": "voltage", "value": 415, "unit": "V", "evidence": {"source_type": "document", "file_name": "aether_datasheet.txt", "page": 1, "excerpt": "415 V"}},
+      "current_rating": {"name": "current_rating", "value": 100, "unit": "A", "evidence": {"source_type": "document", "file_name": "aether_datasheet.txt", "page": 1, "excerpt": "100 A"}},
+      "poles": {"name": "poles", "value": 4, "evidence": {"source_type": "document", "file_name": "aether_datasheet.txt", "page": 1, "excerpt": "4P"}},
+      "breaking_capacity": {"name": "breaking_capacity", "value": 18, "unit": "kA", "evidence": {"source_type": "document", "file_name": "aether_datasheet.txt", "page": 2, "excerpt": "Icu 18 kA"}}
+    }
+  },
+  {
+    "vendor_id": "VEN-EPSILON",
+    "vendor_name": "GridSafe Controls Ltd",
+    "quotation_id": "QUO-EPSILON-001",
+    "product_model": "GS-LV-4P-100-36",
+    "certifications": ["IEC 60947", "BIS"],
+    "source_document": "data/sample/datasheets/gridsafe_datasheet.txt",
+    "offered_parameters": {
+      "voltage": {"name": "voltage", "value": 415, "unit": "V", "evidence": {"source_type": "document", "file_name": "gridsafe_datasheet.txt", "page": 2, "excerpt": "Ue 415 V"}},
+      "current_rating": {"name": "current_rating", "value": 100, "unit": "A", "evidence": {"source_type": "document", "file_name": "gridsafe_datasheet.txt", "page": 2, "excerpt": "In 100 A"}},
+      "poles": {"name": "poles", "value": 4, "evidence": {"source_type": "document", "file_name": "gridsafe_datasheet.txt", "page": 1, "excerpt": "4 poles"}},
+      "breaking_capacity": {"name": "breaking_capacity", "value": 36, "unit": "kA", "evidence": {"source_type": "document", "file_name": "gridsafe_datasheet.txt", "page": 3, "excerpt": "Icu 36 kA"}}
+    }
+  }
+]

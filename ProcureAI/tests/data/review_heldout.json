@@ -1,0 +1,25 @@
+{
+ "note": "Held-out set written after the analyser was tuned; never used for tuning. Same label format as review_eval.json.",
+ "reviews": [
+  {"text": "Sir ji very nice dealing, material came next morning itself.", "aspects": {"delivery": 1}, "severe": []},
+  {"text": "Gave us MCCBs with old manufacturing date, two of them did not trip on test. Dealer refused to take back.", "aspects": {"quality": -1, "after_sales": -1}, "severe": ["quality_failure"]},
+  {"text": "Cheapest rates in Bhiwandi for cables. Delivery also fast.", "aspects": {"pricing": 1, "delivery": 1}, "severe": []},
+  {"text": "They promised 7 days, took 25 days. Every time we called they said truck is on the way.", "aspects": {"delivery": -1, "communication": -1}, "severe": []},
+  {"text": "Received fake Legrand-look switches, logo spelling was different. Pathetic.", "aspects": {"quality": -1}, "severe": ["counterfeit"]},
+  {"text": "Excellent packaging, each panel bubble wrapped.", "aspects": {"packaging": 1}, "severe": []},
+  {"text": "GST invoice not provided for two months, we lost input credit.", "aspects": {"documentation": -1}, "severe": ["docs"]},
+  {"text": "Sales manager Rakesh is very helpful and always picks up the phone.", "aspects": {"communication": 1}, "severe": []},
+  {"text": "After confirming the order they said copper rates increased and asked 8% more.", "aspects": {"pricing": -1}, "severe": ["extra_money"]},
+  {"text": "Two drums were damaged in unloading but they replaced them free of cost within 3 days.", "aspects": {"packaging": -1, "after_sales": 1}, "severe": ["damage"]},
+  {"text": "Average quality, okay for temporary site use only.", "aspects": {"quality": -1}, "severe": []},
+  {"text": "We paid 1.5 lakh advance, no material, no refund, phone switched off.", "aspects": {"pricing": -1, "communication": -1}, "severe": ["advance_lost"]},
+  {"text": "Test certificates came with every batch and matched the cable markings.", "aspects": {"documentation": 1}, "severe": []},
+  {"text": "Timely delivery and proper billing. Recommended.", "aspects": {"delivery": 1, "documentation": 1}, "severe": []},
+  {"text": "UPS batteries died within 6 months, service centre is useless.", "aspects": {"quality": -1, "after_sales": -1}, "severe": ["quality_failure"]},
+  {"text": "Prices fair, no bargaining needed. Delivery was 3 days late though.", "aspects": {"pricing": 1, "delivery": -1}, "severe": []},
+  {"text": "Boxes were open and few pieces missing from the consignment.", "aspects": {"packaging": -1}, "severe": []},
+  {"text": "Very professional team, kept us updated on dispatch daily.", "aspects": {"communication": 1}, "severe": []},
+  {"text": "Billing done at higher rate than PO, had to fight for a debit note.", "aspects": {"pricing": -1}, "severe": ["extra_money"]},
+  {"text": "Breakers are genuine and working fine for one year now.", "aspects": {"quality": 1}, "severe": []}
+ ]
+}

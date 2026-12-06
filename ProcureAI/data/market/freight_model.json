@@ -1,0 +1,36 @@
+{
+ "notes": [
+  "Road distance = great-circle distance x 1.25 (typical Indian road circuity).",
+  "Part-truck-load (PTL, < 5 t): Rs 2.50/kg handling + Rs 0.006/kg/km, minimum Rs 1,200 per consignment.",
+  "Full-truck-load (FTL, >= 5 t): Rs 55 per km per 9 t truck, minimum Rs 8,000 per truck, + Rs 1,500 loading.",
+  "Local (< 60 km): Rs 900 + Rs 1.5/kg.",
+  "Transit: FTL ~450 km/day, PTL ~300 km/day, plus 1-2 days handling.",
+  "Levels reflect typical 2024 Indian road-freight rates (diesel ~Rs 90/L). Edit this file to recalibrate.",
+  "GST on goods transport (GTA, 5%) is included in the freight figure."
+ ],
+ "road_factor": 1.25,
+ "packaging_factor": 1.08,
+ "ptl": {
+  "per_kg": 2.5,
+  "per_kg_km": 0.006,
+  "minimum": 1200,
+  "km_per_day": 300,
+  "handling_days": 2
+ },
+ "ftl": {
+  "threshold_kg": 5000,
+  "truck_capacity_kg": 9000,
+  "per_km": 55,
+  "min_per_truck": 8000,
+  "loading_per_truck": 1500,
+  "km_per_day": 450,
+  "handling_days": 1
+ },
+ "local": {
+  "max_km": 60,
+  "base": 900,
+  "per_kg": 1.5,
+  "days": 1
+ },
+ "gst_on_freight_pct": 5
+}

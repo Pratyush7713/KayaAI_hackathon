@@ -1,0 +1,22 @@
+{
+ "cf1c5afd82d6487f": {
+  "id": "cf1c5afd82d6487f",
+  "name": "test.png",
+  "type": "image/png",
+  "size": 74,
+  "sha256": "3c7571c6c97b61d62afd692d9a3073c5f11957fe917b853d19783b46fe38b831",
+  "by": "procurement@kaya.demo",
+  "uploaded_at": "2026-12-05T14:02:37.526844+00:00",
+  "url": "/files/cf1c5afd82d6487f"
+ },
+ "4675114cb34e48c7": {
+  "id": "4675114cb34e48c7",
+  "name": "test.png",
+  "type": "image/png",
+  "size": 74,
+  "sha256": "3c7571c6c97b61d62afd692d9a3073c5f11957fe917b853d19783b46fe38b831",
+  "by": "procurement@kaya.demo",
+  "uploaded_at": "2026-12-05T14:02:38.470118+00:00",
+  "url": "/files/4675114cb34e48c7"
+ }
+}

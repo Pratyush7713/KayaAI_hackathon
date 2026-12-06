@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "procureai": {
+      "command": "python",
+      "args": ["-m", "procureai.mcp_servers.server"],
+      "cwd": "/absolute/path/to/ProcureAI",
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/ProcureAI",
+        "OFFLINE_MODE": "true",
+        "LLM_PROVIDER": "ollama"
+      }
+    }
+  }
+}

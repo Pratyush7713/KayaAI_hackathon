@@ -1,0 +1,55 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      OFFLINE_MODE: "true"
+      LLM_PROVIDER: ollama
+      LLM_BASE_URL: http://ollama:11434
+      LLM_MODEL: qwen2.5:3b
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage
+    depends_on:
+      - ollama
+    command: uvicorn procureai.backend.main:app --host 0.0.0.0 --port 8000
+
+  # Legacy Streamlit console (optional). The main UI is the `web` service on :3000.
+  ui:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      OFFLINE_MODE: "true"
+      LLM_PROVIDER: ollama
+      LLM_BASE_URL: http://ollama:11434
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage
+    depends_on:
+      - api
+    command: streamlit run procureai/frontend/app.py --server.port 8501 --server.address 0.0.0.0
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  # Optional: pull model once
+  # docker compose exec ollama ollama pull qwen2.5:3b
+
+volumes:
+  ollama_models:
