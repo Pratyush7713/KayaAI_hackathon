@@ -45,11 +45,15 @@ services:
     image: ollama/ollama:latest
     ports:
       - "11434:11434"
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
     volumes:
       - ollama_models:/root/.ollama
 
-  # Optional: pull model once
-  # docker compose exec ollama ollama pull qwen2.5:3b
+  # Pull a model once (without one the chat runs on rules and templates only):
+  #   docker compose exec ollama ollama pull qwen2.5:7b   # or qwen2.5:3b on smaller machines
 
 volumes:
   ollama_models:

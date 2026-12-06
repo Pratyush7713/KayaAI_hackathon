@@ -1,6 +1,6 @@
 # Kaya AI Hackathon: Track 03
 
-This workspace contains **KiviAI (ProcureAI)**: six MCP-callable procurement specialist agents, plus a private procurement workspace built on them (Vertical Agents / Amber sub-agents).
+This workspace contains **KayaAI (ProcureAI)**: six MCP-callable procurement specialist agents, plus a private procurement workspace built on them (Vertical Agents / Amber sub-agents).
 
 ```bash
 cd ProcureAI

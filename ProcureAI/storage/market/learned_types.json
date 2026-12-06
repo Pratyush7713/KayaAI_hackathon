@@ -74,5 +74,59 @@
   "source": "Identified by the local AI model; price, HSN and GST are estimates",
   "osm_shop": "wholesale",
   "search_terms": "common fired brick supplier"
+ },
+ "x_led_tube_light": {
+  "label": "LED tube light",
+  "unit": "units",
+  "hsn": "8539",
+  "gst_pct": 12,
+  "aliases": [
+   "led tube",
+   "led tube light",
+   "tube light"
+  ],
+  "rules": {},
+  "learned": true,
+  "domain": "electrical",
+  "related": [
+   "switch",
+   "mcb",
+   "distribution_board"
+  ],
+  "reference_price": 150.0,
+  "unit_weight_kg": 0.1,
+  "spec_hints": [
+   "length",
+   "wattage",
+   "base"
+  ],
+  "source": "Identified by the local AI model; price, HSN and GST are estimates",
+  "osm_shop": "lighting",
+  "search_terms": "LED tube light wholesale"
+ },
+ "x_led_bulb": {
+  "label": "LED bulb",
+  "unit": "units",
+  "hsn": "8539",
+  "gst_pct": 12,
+  "aliases": [
+   "led",
+   "led bulb",
+   "led light"
+  ],
+  "rules": {},
+  "learned": true,
+  "domain": "electrical",
+  "related": [],
+  "reference_price": 50.0,
+  "unit_weight_kg": 0.005,
+  "spec_hints": [
+   "watt",
+   "base",
+   "type"
+  ],
+  "source": "Identified by the local AI model; price, HSN and GST are estimates",
+  "osm_shop": "electrical",
+  "search_terms": "LED bulb wholesale supplier"
  }
 }

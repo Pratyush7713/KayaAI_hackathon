@@ -160,7 +160,7 @@ def test_small_talk_gets_a_reply_without_an_llm():
 
 def test_unknown_item_is_learned_and_sourced(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, **k: {**BULB})
     say("i need 1000 LED bulbs")
     inq = last_inquiry()
@@ -188,7 +188,7 @@ TABLE = {"name": "office table", "catalogue_key": None, "domain": "other", "cate
 
 def test_broad_item_asks_which_type_instead_of_assuming(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
     calls = []
 
     def ident(text, w, c, specific=False):
@@ -221,7 +221,7 @@ class _NowThread:
 
 def test_item_nobody_sells_offers_online_search_and_uses_found_vendor(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 50})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 50})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, **k: {**TABLE})
     monkeypatch.setattr(brain, "review_labeller", lambda: None)
     monkeypatch.setattr(brain, "_json", lambda m, **k: {})
@@ -390,7 +390,7 @@ def test_search_keys_are_never_returned():
 
 def test_city_and_deadline_given_while_asked_for_type_are_kept_and_bare_yes_does_nothing(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs", "quantity": 1000})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, specific=False: {**BULB, "name": "bulb", "is_generic": not specific})
     monkeypatch.setattr(brain, "item_options", lambda w: [{"name": "LED bulb", "spec": "9 W, B22 base, 6500 K", "use": "offices"},
                                                          {"name": "LED bulb", "spec": "12 W, E27 base, 3000 K", "use": "lobbies"}])
@@ -447,7 +447,7 @@ def test_order_outcomes_raise_or_lower_the_rating():
 def test_referrals_ask_non_competitors_and_turn_answers_into_ratings(monkeypatch):
     from procureai.market import referrals
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, **k: {**TABLE})
     monkeypatch.setattr(engine.threading, "Thread", _NowThread)
     looked_up = []
@@ -587,7 +587,7 @@ def test_why_cannot_send_answers_from_state_not_the_model(monkeypatch):
 
 def test_referral_vendors_are_shown_and_only_ticked_ones_are_asked(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, **k: {**TABLE})
     monkeypatch.setattr(engine.threading, "Thread", _NowThread)
     monkeypatch.setattr(online, "osm_search", lambda *a, **k: [])
@@ -957,7 +957,7 @@ def test_every_request_asks_where_else_to_look_before_the_shortlist(monkeypatch)
 def test_choosing_both_searches_online_messages_vendors_and_waits_for_replies(monkeypatch):
     monkeypatch.setattr(engine, "ASK_SOURCING", True)
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "office tables", "item_quote": "office tables", "quantity": 40})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, **k: {**TABLE})
     monkeypatch.setattr(brain, "review_labeller", lambda: None)
     monkeypatch.setattr(brain, "_json", lambda m, **k: {})
@@ -1543,7 +1543,7 @@ def test_lookup_refuses_made_up_database_vendors():
 
 def test_picking_a_type_is_not_a_quantity_and_a_correction_fixes_the_same_request(monkeypatch):
     monkeypatch.setattr(brain, "available", lambda: True)
-    monkeypatch.setattr(brain, "interpret", lambda text, o: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs"})
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs"})
     monkeypatch.setattr(brain, "identify_item", lambda text, w, c, specific=False: {**BULB, "name": "bulb", "is_generic": not specific})
     monkeypatch.setattr(brain, "item_options", lambda w: [
         {"name": "LED bulb", "spec": "9 W, B22 base, 6500 K", "use": "offices"}, {"name": "CFL bulb", "spec": "15 W, B22", "use": "old fittings"}])
@@ -1610,3 +1610,130 @@ def test_a_correction_goes_to_the_request_just_discussed_not_an_old_one_with_tha
     assert new["id"] != old["id"] and new["draft"]["quantity"] == 80
     say("sorry, not 80, I need 800")
     assert new["draft"]["quantity"] == 800 and old["draft"]["quantity"] == 800 and len(engine.state()["inquiries"]) == 2
+
+
+def _bulb_question(monkeypatch):
+    monkeypatch.setattr(brain, "available", lambda: True)
+    monkeypatch.setattr(brain, "interpret", lambda text, o, *h: {"intent": "new_requirement", "item": "bulbs", "item_quote": "bulbs"})
+    monkeypatch.setattr(brain, "identify_item", lambda text, w, c, specific=False: {**BULB, "name": "bulb", "is_generic": not specific})
+    monkeypatch.setattr(brain, "item_options", lambda w: [
+        {"name": "LED bulb", "spec": "9 W, B22 base, 6500 K", "use": "offices"},
+        {"name": "Fluorescent tube", "spec": "36 W, T8", "use": "warehouses"}])
+    say("i want to order bulbs")
+    return last_inquiry()
+
+
+def test_quantity_date_and_site_while_we_ask_the_type_are_kept_and_no_type_is_assumed(monkeypatch):
+    inq = _bulb_question(monkeypatch)
+    picked = []
+    monkeypatch.setattr(brain, "pick_option", lambda *a: picked.append(a) or {"choice": 1, "description": ""})
+    say("750 bulbs by the next 2 weeks for the Hinjewadi site")
+    assert not inq["draft"].get("unit") or inq["draft"]["unit"] != "truckloads"
+    d = inq["draft"]
+    assert not picked, "a reply with only quantity / date / site must not be sent to the model to pick a type"
+    assert not d.get("product_type") and d.get("clarify"), "the type was assumed"
+    assert d["quantity"] == 750 and d.get("deadline") and d.get("site")
+    say("1")
+    assert d["product_type"] and d["quantity"] == 750 and not d.get("clarify")
+
+
+def test_asking_for_the_same_item_again_does_not_open_a_second_draft(monkeypatch):
+    inq = _bulb_question(monkeypatch)
+    n = len(engine.state()["inquiries"])
+    say("i want to order bulbs")
+    assert len(engine.state()["inquiries"]) == n and last_inquiry()["id"] == inq["id"]
+
+
+def test_a_type_reply_is_an_answer_even_if_the_model_calls_it_a_new_item(monkeypatch):
+    inq = _bulb_question(monkeypatch)
+    monkeypatch.setattr(brain, "understand", lambda *a, **k: {"intent": "new_requirement", "item": "LED tube light", "confidence": 0.9})
+    monkeypatch.setattr(brain, "pick_option", lambda *a: {"choice": 0, "description": "LED tube light"})
+    n = len(engine.state()["inquiries"])
+    say("LED tube light")
+    assert len(engine.state()["inquiries"]) == n, "answering the type question opened a new request"
+    assert inq["draft"].get("product_type") and not inq["draft"].get("clarify")
+
+
+def test_a_filler_word_does_not_pick_an_option():
+    opts = [{"name": "LED strip light for outdoor use"}, {"name": "LED strip light, indoor"}]
+    assert engine._option_named("300 for the Chakan warehouse in 3 weeks", opts) is None
+    assert engine._option_named("the outdoor one", opts) is opts[0]
+
+
+def test_the_unit_given_while_we_ask_the_type_is_kept(monkeypatch):
+    inq = _bulb_question(monkeypatch)
+    say("20 boxes in 3 weeks")
+    assert inq["draft"]["quantity"] == 20 and inq["draft"].get("unit") == "boxes" and inq["draft"].get("clarify")
+
+
+def test_incomplete_inquiries_can_be_deleted_but_sent_ones_stay():
+    say("i want to order 1000 switch board of 15V and 3A")
+    draft = last_inquiry()
+    assert engine.view_inquiry(draft, full=False)["deletable"]
+    say("deliver to Pune Hinjewadi in 6 weeks")
+    say("yes")
+    sent = last_inquiry()
+    assert sent["status"] == "rfq_sent" and not engine.deletable(sent)
+    other = {"name": "Someone Else", "role": "site_engineer", "email": "other@test"}
+    say("i want to order 200 LED tube light 20W")
+    mine = last_inquiry()
+    assert mine["id"] != sent["id"] and engine.deletable(mine)
+    assert engine.delete_inquiries(other, [mine["id"]])["skipped"][0]["reason"] == "not yours"
+    r = engine.delete_inquiries(PM, [mine["id"], sent["id"]])
+    assert r["deleted"] == [mine["id"]] and r["skipped"][0]["id"] == sent["id"]
+    assert mine["id"] not in engine.state()["inquiries"] and sent["id"] in engine.state()["inquiries"]
+    assert not [e for e in engine.state()["events"] if e.get("inquiry_id") == mine["id"]]
+
+
+def test_a_reply_answers_our_newest_question_not_an_old_pending_complaint_draft():
+    inq_a, a = _delivered_order()
+    msgs = say(f"{a['id']}: 30 are damaged, ask for repayment")
+    old_gate = msgs[-1]["gate_id"]
+    assert msgs[-1]["card"]["data"]["claim"]["order_id"] == a["id"]  # drafted, never approved: it stays pending
+    inq_b, b = _delivered_order()
+    assert b["id"] != a["id"]
+    msgs = say(f"5 units of {b['id']} were defective")
+    assert "What would you like me to do?" in msgs[-1]["text"]
+    msgs = say("Just raise a complaint for now, we will act according to what he says")
+    claim = msgs[-1]["card"]["data"]["claim"]
+    assert (claim["order_id"], claim["qty"], claim["remedy"]) == (b["id"], 5, "complaint_only")
+    g = inq_a["gates"][old_gate]
+    assert g["status"] == "pending" and g["data"]["claim"]["remedy"] == "refund", "the old draft is untouched"
+
+
+def test_complaint_only_template_asks_for_an_explanation_and_claims_no_photos():
+    from procureai.market import voice
+    me = voice.Persona("Arjun Rao", "Arjun", "Demo Infra", "Procurement", "formal", False)
+    them = voice.Persona("Sales Team", "Sales", "Radhe Furniture", "Sales", "formal", False, "vendor")
+    txt = voice.buyer_complaint(me, them, voice.rng_for("PO-1", "c"), {"po_id": "PO-1", "qty": 99, "item": "Office chair", "delivered": "2027-01-17T10:00:00+00:00",
+                                                                     "affected": 12, "issue": "late", "remedy": None, "amount": 51840, "photos": 0})
+    assert "explain" in txt and "refund" not in txt and "replace" not in txt and "photo" not in txt.lower() and "inspection" not in txt
+
+
+def test_asking_for_a_refund_instead_with_a_photo_of_the_defect_changes_the_existing_complaint(monkeypatch, tmp_path):
+    inq, o = _delivered_order()
+    say(f"{o['id']}: 5 are defective, ask for a replacement")
+    say("yes")
+    claim = o["claims"][0]
+    claim.update(status="accepted", agreed_qty=5, days=10, answered_at=engine._iso(engine.now()))  # they agreed to replace in 10 days
+    ids = _photos(monkeypatch, tmp_path)
+    engine.handle_message(PM, "we dont have 10 days for replacement could you ask for a refund, also send him this image as a prove of the defect", attachments=ids)
+    reply = engine.chat_view(PM["email"])["messages"][-1]["text"]
+    assert "How many units" not in reply and len(o["claims"]) == 1, "the same complaint, not a new one"
+    assert claim["remedy"] == "refund" and claim["status"] == "raised"
+    sent = next(m for m in reversed(inq["threads"][o["vendor_id"]]["messages"]) if m["from"] == "buyer")
+    assert [a["id"] for a in sent["attachments"]] == ids and "refund" in sent["text"] and "10 days" in sent["text"]
+    assert "could you ask" not in sent["text"] and "As requested" not in sent["text"], "our chat instructions are not pasted to the vendor"
+
+
+def test_a_chat_reply_never_claims_a_message_was_sent():
+    for out in ("Sent a message to Narmix Trading Corp insisting on a refund. They will be informed of the urgency.",
+                "I've told them you need a refund.", "Here's a message to send: ..."):
+        assert brain.ACTED.search(out), out
+    assert not brain.ACTED.search("Narmix offered a replacement within 6 days; I'd insist on the refund.")
+
+
+def test_nice_after_news_is_not_answered_like_a_greeting():
+    assert brain.fallback_reply("nice", "Arjun Rao") in ("Glad that worked out.", "Good to hear. Anything else I can help with?")
+    assert brain.fallback_reply("thanks", "Arjun Rao").startswith(("You're welcome", "Happy to help"))
+    assert brain.fallback_reply("hi", "Arjun Rao").startswith(("Hi", "Hello", "Hey"))

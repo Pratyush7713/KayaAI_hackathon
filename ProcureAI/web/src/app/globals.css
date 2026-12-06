@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* KayaAI design tokens — restrained neutrals, navy text, indigo accent. */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-ink-950: #0b1220;
+  --color-ink-900: #111a2e;
+  --color-ink-700: #33405a;
+  --color-ink-500: #5f6b82;
+  --color-ink-400: #8a94a8;
+  --color-ink-300: #b7bfcd;
+  --color-line: #e6e9ef;
+  --color-line-strong: #d5dae3;
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #5b6cf0;
+  --color-brand-600: #4352d9;
+  --color-brand-700: #3641b3;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 1px rgba(16, 24, 40, 0.02);
+  --shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.06);
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink-900);
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: var(--color-brand-100);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

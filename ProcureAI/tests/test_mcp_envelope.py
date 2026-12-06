@@ -30,3 +30,14 @@ def test_trust_freight_and_inquiries():
     for raw in (srv.vendor_trust_report(vid), srv.estimate_freight(vid, "Mumbai", 500), srv.inquiry_status()):
         _check(json.loads(raw))
     assert json.loads(srv.vendor_trust_report("NOPE"))["status"] == "needs_human_review"
+
+
+def test_ai_can_be_switched_off_and_on_at_runtime():
+    from procureai.assistant import brain
+
+    was = brain.ENABLED
+    try:
+        brain.set_enabled(False)
+        assert brain.available() is False and brain.status()["enabled"] is False
+    finally:
+        brain.set_enabled(was)

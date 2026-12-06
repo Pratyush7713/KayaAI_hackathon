@@ -1,5 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS citext;
--- KiviAI relational model (PostgreSQL 15+).
+-- KayaAI relational model (PostgreSQL 15+).
 --
 -- STATUS: target schema, not yet wired in. Today the API persists agent runs,
 -- uploads and approvals as JSONL in storage/, and the web app keeps operational

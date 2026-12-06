@@ -42,6 +42,11 @@ class ClockIn(BaseModel):
     paused: Optional[bool] = None
 
 
+class AiSwitchIn(BaseModel):
+    actor: Actor
+    enabled: bool
+
+
 class SearchKeyIn(BaseModel):
     actor: Actor
     provider: Literal["google_places", "brave", "tavily"]
@@ -150,6 +155,17 @@ def ai_status() -> dict[str, Any]:
                                                 for k, t in learned.load().items()]}
 
 
+@router.post("/assistant/ai")
+def ai_switch(body: AiSwitchIn) -> dict[str, Any]:
+    """Turn the local model on or off without a restart; everything keeps working on the rule-based engine."""
+    from procureai.assistant import brain
+
+    if body.actor.role not in ("admin", "procurement_manager"):
+        raise HTTPException(403, "Only administrators or procurement managers can switch the AI model.")
+    brain.set_enabled(body.enabled)
+    return ai_status()
+
+
 # ── online search providers (keys are write-only: the API reports only whether one is set) ──
 @router.get("/assistant/search-keys")
 def search_keys_status() -> dict[str, Any]:
@@ -205,6 +221,17 @@ def inquiries(user: Optional[str] = None) -> list[dict[str, Any]]:
     engine.tick()
     rows = [engine.view_inquiry(i, full=False) for i in engine.state()["inquiries"].values() if not user or i["user"] == user]
     return sorted(rows, key=lambda r: r["created_at"], reverse=True)
+
+
+class DeleteInquiriesIn(BaseModel):
+    actor: Actor
+    ids: list[str]
+
+
+@router.post("/inquiries/delete")
+def delete_inquiries(body: DeleteInquiriesIn) -> dict[str, Any]:
+    """Delete incomplete requests that never reached a vendor; anything already sent is skipped with the reason."""
+    return engine.delete_inquiries(body.actor.model_dump(), body.ids)
 
 
 @router.get("/inquiries/{iid}")

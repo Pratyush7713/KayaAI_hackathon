@@ -26,3 +26,6 @@ storage/*.db-*
 .streamlit/secrets.toml
 model_data/
 .ollama/
+
+# Local backups of the live demo state (kept on disk, not published)
+storage/market/state.*.json

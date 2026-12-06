@@ -36,6 +36,10 @@ CHAT_MODEL = PREFERRED[0]
 POLISH_MODEL = os.getenv("KAYA_POLISH_MODEL") or CHAT_MODEL
 BASE = get_settings().llm_base_url.rstrip("/")
 ENABLED = os.getenv("KAYA_LLM", "on").lower() not in ("off", "0", "false")
+# Room for the instructions + open requests + orders + complaints + the recent conversation. At 4096 the understanding prompt
+# already used ~3.2k tokens, and Ollama silently drops the START of a prompt that doesn't fit (the instructions). One value
+# for every call, so the model is never reloaded with a different context size.
+NUM_CTX = int(os.getenv("KAYA_NUM_CTX", "8192"))
 
 _avail = {"t": 0.0, "ok": False}
 _interactive = {"n": 0}  # user-facing calls in flight; the background rewriter waits for them
@@ -72,6 +76,13 @@ def warm_up() -> None:
     threading.Thread(target=go, daemon=True).start()
 
 
+def set_enabled(on: bool) -> None:
+    """Switch the local model on or off at runtime (Settings → AI infrastructure). Off = rules and templates only."""
+    global ENABLED
+    ENABLED = bool(on)
+    _avail["t"] = 0.0
+
+
 def status() -> dict[str, Any]:
     return {"enabled": ENABLED, "available": available(), "chat_model": CHAT_MODEL, "polish_model": POLISH_MODEL, "runtime": "ollama (local)",
             "polish_queue": _q.qsize()}
@@ -80,7 +91,7 @@ def status() -> dict[str, Any]:
 def _chat(messages: list[dict[str, str]], *, json_mode: bool = False, temperature: float = 0.4, max_tokens: int = 350,
           model: Optional[str] = None, timeout: float = 120) -> str:
     payload: dict[str, Any] = {"model": model or CHAT_MODEL, "messages": messages, "stream": False,
-                               "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": 4096}}
+                               "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": NUM_CTX}}
     if json_mode:
         payload["format"] = "json"
     background = (model or CHAT_MODEL) == POLISH_MODEL and threading.current_thread().name == "kaya-polish"
@@ -89,7 +100,11 @@ def _chat(messages: list[dict[str, str]], *, json_mode: bool = False, temperatur
     try:
         r = httpx.post(f"{BASE}/api/chat", json=payload, timeout=timeout)
         r.raise_for_status()
-        return r.json()["message"]["content"].strip()
+        d = r.json()
+        used = d.get("prompt_eval_count") or 0
+        if used + max_tokens > NUM_CTX - 64:
+            log.warning("LLM prompt nearly fills the context (%s of %s tokens): the start may be cut", used, NUM_CTX)
+        return d["message"]["content"].strip()
     finally:
         if not background:
             _interactive["n"] -= 1
@@ -145,11 +160,17 @@ def converse(text: str, *, user_name: str, role: str, org: str, catalogue: list[
     if available():
         try:
             msgs = [{"role": "system", "content": SYSTEM.format(org=org, catalogue=", ".join(catalogue), context=context or "(nothing in progress)", now=now)}]
-            if small_talk(text):
+            ask = text
+            if THANKS.match(text) and history:
+                # "nice" / "thanks" / "great" reacts to what was just said: keep that, answer it, don't greet
+                history = history[-2:]
+                ask = (f"{text}\n(This is a short reaction to your last message above. Reply in ONE short, warm sentence that fits it "
+                       "(e.g. glad it worked out, repeating its key outcome). Do not greet, do not ask how you can help, do not claim to do anything.)")
+            elif small_talk(text):
                 history = []  # a greeting shouldn't pick up an old question from the chat
             for h in history[-8:]:
                 msgs.append({"role": "assistant" if h["role"] == "assistant" else "user", "content": h["text"][:800]})
-            msgs.append({"role": "user", "content": f"[{user_name}, {role}] {text}"})
+            msgs.append({"role": "user", "content": f"[{user_name}, {role}] {ask}"})
             out = _chat(msgs, temperature=0.5, max_tokens=300)
             if out and INVENTED.search(out):  # "Vendor A / Supplier B": made-up names; ask again, colder, then give up on it
                 msgs[0]["content"] += ("\nNever invent vendors, suppliers, companies or placeholders like 'Vendor A'. Name only vendors in the "
@@ -158,6 +179,9 @@ def converse(text: str, *, user_name: str, role: str, org: str, catalogue: list[
                 out = "" if out and INVENTED.search(out) else out
             if out and small_talk(text) and (len(out) > 320 or re.search(r"\b\d{6}\b|^\s*\d\.", out, re.M)):
                 out = ""  # a greeting answered with addresses or a numbered list: use the plain reply instead
+            if out and ACTED.search(out):  # a chat reply does nothing: it must never say a message went out
+                return ("I haven't sent anything to a vendor. To act, tell me what to do, e.g. \"ask Narmix for a refund\" or "
+                        "\"accept the replacement\", and I'll send it and show you the message.")
             if out and PROMISE.search(out):
                 return ("I can't look that up from here, and I won't get back to you later on my own. I can show request status, deliveries, a vendor's "
                         "conversation or reliability, and **spending per project** (e.g. \"how much have we spent on Hinjewadi DC?\").")
@@ -175,6 +199,10 @@ PROMISE = re.compile(r"\b(get back to you|let me (check|fetch|look|pull)|i'?ll (
                      r"|(chat|history|messages?) (has|have) been (cleared|deleted|reset)"
                      r"|i'?ll (draft|send|write|raise|contact|email|message|text|call)\b|here'?s the (message|draft|email|complaint)"
                      r"|(i'?ve|i have) (sent|drafted|written|raised|contacted|messaged))", re.I)
+
+ACTED = re.compile(r"\b(?:i'?ve |i have |i )?(sent|forwarded|emailed|messaged|informed|notified|told) (?:a |the |your |my |this |them|him|her|\w+ \w+ (?:that|about))"
+                   r"|\bthey (?:will|'ll) be (?:informed|notified|told)|\bhere'?s (?:a|the) (?:message|draft|reply|note) (?:to send|for)"
+                   r"|\bi'?ll (?:update|inform|notify) you as soon", re.I)
 
 GREETING = re.compile(r"^\s*(hi+|hii+|hello+|hey+|helo|namaste|namaskar|good\s+(morning|afternoon|evening)|yo|hola)\b[\s!.,]*\w*[\s!.]*$", re.I)
 THANKS = re.compile(r"^\s*(thanks?|thank you|thx|ty|great|awesome|cool|nice|perfect|ok thanks?)\b[\s!.]*\w*[\s!.]*$", re.I)
@@ -196,7 +224,9 @@ def fallback_reply(text: str, user_name: str) -> str:
         return r.choice([f"Hi {first}! How can I help you today?", f"Hello {first}! What do you need to buy, or shall I check on something in progress?",
                          f"Hey {first}! Tell me what you need and I'll take it from there."])
     if THANKS.match(text):
-        return r.choice(["You're welcome! Anything else I can help with?", "Happy to help. Let me know if you need anything else."])
+        if re.match(r"^\s*(thanks?|thank you|thx|ty)\b", text, re.I):
+            return r.choice(["You're welcome! Anything else I can help with?", "Happy to help. Let me know if you need anything else."])
+        return r.choice(["Glad that worked out.", "Good to hear. Anything else I can help with?"])  # "nice", "great", "perfect"
     if CHATTY.match(text):
         return ("I'm KayaAI, your procurement assistant. Tell me what you need, e.g. \"1000 switch boards 15V 3A for Pune in 6 weeks\", "
                 "and I'll find vendors, negotiate and track delivery, asking you before anything important.")
@@ -210,13 +240,19 @@ INTERPRET = """Classify the user's message for a procurement assistant. Reply wi
  "item_quote": the exact words from the message naming the item, or null,
  "quantity": number or null}
 Notes: "more_details" = answering a question about an open requirement (a deadline, a city, specs).
-Open requirement being collected right now: {open}."""
+"new_requirement" = they want to buy / order something ("I want to order some bulbs", "need 200 chairs").
+"place_order" = ONLY approving an order plan we already prepared ("place the order", "go ahead with the PO"); never for naming something to buy.
+Open requirement being collected right now: {open}.
+Recent conversation (oldest first; use it to see what the new message refers to):
+{history}"""
 
 
-def interpret(text: str, open_req: str) -> dict[str, Any]:
+def interpret(text: str, open_req: str, history: Optional[list] = None) -> dict[str, Any]:
     if not available():
         return {}
-    out = _json([{"role": "system", "content": INTERPRET.replace("{open}", open_req or "none")}, {"role": "user", "content": text}], max_tokens=150)
+    hist = "\n".join(f"{'User' if m['role'] == 'user' else 'KayaAI'}: {m['text'][:300]}" for m in (history or [])[-6:]) or "none"
+    out = _json([{"role": "system", "content": INTERPRET.replace("{open}", open_req or "none").replace("{history}", hist)},
+                 {"role": "user", "content": text}], max_tokens=150)
     q = out.get("item_quote")
     if out.get("item") and not (isinstance(q, str) and q.lower() in text.lower()):
         out["item"] = None  # only keep an item the user actually named
@@ -243,6 +279,11 @@ Last thing KayaAI said: {last}
 A request that names a DIFFERENT item from the open request (e.g. "bricks" while a switch request is open) is new_requirement
 with that item, never add_details: an open request only gets details about its own item. Things the user mentions that we have
 never bought before are still real items; give them in "item" exactly as written.
+
+When KayaAI's last message asked WHICH TYPE of an item the user needs, a reply that names a kind, model or description
+(even one that is not in the list, e.g. "spotlight", "LED strip light", "LED tube light" or "the steel ones") is "answer" with that
+request as target: they are choosing the type, not starting another purchase. It is new_requirement only if they clearly start a
+separate purchase ("I also want to order bricks").
 
 Decide from the WHOLE conversation, not from single words. If the message answers what KayaAI is waiting for, it is "answer"
 (even if it contains words like refund, chairs or a number). If it changes the subject, follow the new subject.
@@ -317,6 +358,8 @@ def understand(text: str, requests: str, gate: str, last: str, orders: str = "",
         out["confidence"] = float(out.get("confidence") or 0)
     except (TypeError, ValueError):
         out["confidence"] = 0.0
+    log.info("understood %r -> intent=%s target=%s item=%s confidence=%.2f", text[:80], out.get("intent"), out.get("target"),
+             out.get("item"), out["confidence"])
     return out
 
 

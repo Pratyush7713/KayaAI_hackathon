@@ -313,6 +313,20 @@ def _last_asked(user: str) -> Optional[dict[str, Any]]:
     return max(pend.values(), key=lambda i: i["gates"][i["gate"]]["opened_at"], default=None)
 
 
+def _asked_since(user: str, inq: Optional[dict[str, Any]]) -> bool:
+    """Did we ask the user something newer (refund or replacement? which order? which request?) after this approval was
+    shown? Then the reply answers the newer question, never the older approval that is still pending."""
+    if not inq:
+        return False
+    chat, gid = _chat(user), inq.get("gate")
+    shown = next((k for k in range(len(chat) - 1, -1, -1) if chat[k].get("gate_id") == gid), -1)
+    for key in ("pending_issue", "pending_recall"):
+        p = state().get(key, {}).get(user)
+        if p and p.get("n") is not None and 0 < len(chat) - p["n"] <= 3 and p["n"] - 1 > shown:
+            return True
+    return False
+
+
 _SITE_HINT: dict[str, Optional[str]] = {"pid": None}
 
 
@@ -382,6 +396,16 @@ def _handle(actor: dict[str, Any], text: str) -> None:
             return
         it = parse.intent(text)
         gated = _last_asked(user)
+        if _asked_since(user, gated):
+            gated = None  # e.g. an old complaint draft still waiting, but we just asked "refund, replacement or just a complaint?"
+        if (pa := state().get("pending_claim_advice", {}).get(user)) and 0 < len(_chat(user)) - pa["n"] <= 3 \
+                and (GO_AHEAD.search(text) or AGREE.search(text)):
+            state()["pending_claim_advice"].pop(user)
+            o_ = state()["orders"][pa["order_id"]]
+            c_ = next(c for c in o_["claims"] if c["id"] == pa["claim_id"])
+            return _claim_followup(actor, (o_, c_), {"refund": "ask for a refund", "replacement": "accept the replacement"}[pa["suggested"]], t)
+        if ADVICE.search(text) and not parse.parse_requirement(text, t).get("quantity") and (oc := _claim_in_play(user)):
+            return _claim_advice(actor, text, oc, t)
         # a plain "yes"/"no" right after we asked for an approval is unambiguous
         if gated and gated["gates"][gated["gate"]]["type"] != "sourcing_choice" and parse.YES.match(text):
             return decide(actor, gated["gate"], "approve", {}, via="chat")
@@ -568,6 +592,9 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                     or not (pt or u.get("item")))
             if same:
                 fresh = False  # "not 1 unit, i want 20 trucks of brick": fixing the request being set up, not a second purchase
+        if clar and fresh and _just_asked_type(user, clar) and not NEW_REQUEST.search(text) and len(text.split()) <= 6 \
+                and not parse.is_question(text) and _related_to_question(text, clar["draft"]["clarify"]):
+            fresh = False  # "spotlight" right after "which type of LED?": choosing the type, not a second purchase
         if clar and not parse.is_question(text) and not fresh and _answers_our_question(user, clar, req0):
             return _clarified(clar, text, t)
 
@@ -616,8 +643,10 @@ def _handle(actor: dict[str, Any], text: str) -> None:
                            and re.search(r"\b(any|no specs?|doesn'?t matter|skip|standard|whatever)\b", text, re.I))
         if not req.get("product_type") and brain.available() and not answering_draft:
             draft_txt = _summary(open_draft["draft"]) if open_draft and open_draft["status"] == "collecting" else ""
-            hint = brain.interpret(text, draft_txt)
+            hint = brain.interpret(text, draft_txt, [{"role": m["role"], "text": m["text"]} for m in _chat(user)[-7:-1] if m.get("text")])
             intent_ = hint.get("intent")
+            if hint.get("item") and (intent_ == "place_order" or (meant == "new_requirement" and intent_ in ("other", None))):
+                intent_ = hint["intent"] = "new_requirement"  # "I want to order some bulbs" names something to buy: a new request
             if intent_ in ("small_talk", "general_question", "other") and not req.get("quantity") and not (open_draft and req):
                 return _converse(actor, text, t)
             giving_details = (open_draft and open_draft["status"] == "collecting"
@@ -742,6 +771,20 @@ def _norm(x: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", x.lower()).strip().rstrip("s")
 
 
+_UNITS = re.compile(r"\b(units?|nos?|numbers?|pcs|pieces?|pieces|items?|qty|quantity|trucks?|truckloads?|boxes|box|sets?|of|some|more|"
+                    r"i|want|order|only|just|about|around|approx|upto|up|till|until|from|our|my|me|us)\b", re.I)
+
+
+def _type_words(text: str, asked: str) -> set[str]:
+    """Words in a reply to "which type?" that could describe a type: what is left after quantities, dates, places, units and
+    the word we asked about. "750 bulbs by the next 2 week" and "500 by next month for the Hinjewadi site" leave nothing."""
+    rest = _UNITS.sub(" ", _FILLER.sub(" ", text))
+    place = {w for p in projects.all_projects() for w in re.findall(r"[a-z]{3,}", f"{p['name']} {p.get('short', '')} {p['city']}".lower())}
+    place |= {w for c in db.cities() for w in re.findall(r"[a-z]{3,}", c.lower())}
+    asked_w = {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", asked.lower())}
+    return {w for w in re.findall(r"[a-z]{3,}", rest.lower()) if w not in place and w.rstrip("s") not in asked_w}
+
+
 def _option_named(text: str, options: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
     """Pick an option the reply names ("office chair is good") or describes by a word only it has ("the steel one")."""
     low = " " + _norm(text) + " "
@@ -750,7 +793,8 @@ def _option_named(text: str, options: list[dict[str, Any]]) -> Optional[dict[str
         return max(named, key=lambda o: len(o["name"]))
     words = [set(re.findall(r"[a-z]{3,}", _norm(o["name"]))) for o in options]
     common = set.intersection(*words) if words else set()
-    hits = [o for o, w in zip(options, words) if (w - common) & set(re.findall(r"[a-z]{3,}", low))]
+    said = set(re.findall(r"[a-z]{3,}", _UNITS.sub(" ", _FILLER.sub(" ", text)).lower()))  # "for", "the", "next" pick nothing
+    hits = [o for o, w in zip(options, words) if (w - common) & said]
     return hits[0] if len(hits) == 1 else None
 
 
@@ -763,29 +807,40 @@ def _clarified(inq: dict[str, Any], text: str, t: datetime) -> None:
         n = int(m.group(1))
     elif m := re.search(r"\b(first|second|third|fourth|fifth)\b", text, re.I):
         n = ["first", "second", "third", "fourth", "fifth"].index(m.group(1).lower()) + 1
+    elif m := re.match(r"^\s*(?:the\s+|option\s+)?([1-5])(?:st|nd|rd|th)\b", text, re.I):
+        n = int(m.group(1))  # "1st", "the 2nd one"
     opt = c["options"][n - 1] if n and n <= len(c["options"]) else None
     if not opt:
         opt = _option_named(text, c["options"])
     described = None
-    if not opt and not _details_only(text, t) and brain.available():
+    said = _type_words(text, c["words"])  # nothing left: the reply only gives quantity / date / site, not a type
+    if not opt and said and not _details_only(text, t) and brain.available():
         # "office chair is good", "go with the steel ones", "something like option 2 but with arms": let the model read the intent
         pick = brain.pick_option(text, c["options"], c["words"])
         if pick.get("choice"):
             opt = c["options"][pick["choice"] - 1]
         elif pick.get("description"):
             described = pick["description"]
-    if not opt and _details_only(text, t):
+    if not opt and (_details_only(text, t) or not said):
         # "Mumbai in 4 weeks" while we asked for the type: keep the city/deadline, ask for the type again
         req = parse.parse_requirement(text, t)
-        _merge(inq, {k: req.get(k) for k in ("deadline", "city", "budget", "quantity")})
+        if not req.get("quantity") and (q := parse.bare_quantity(text)):
+            req["quantity"] = q  # "500 by next month": the number is how many
+        _merge(inq, {k: req.get(k) for k in ("deadline", "city", "budget", "quantity", "unit", "site") if req.get(k)})
+        _site_from_text(inq, text)
+        if not d.get("site") and (p := projects.mentioned(text)) and p.get("status") in ("Running", "Planned"):
+            d.update(site=p["id"], city=p["city"])
         d["raw"].append(text)
-        post(inq["user"], "Noted" + (f": delivery to **{d['city']}**" if d.get("city") else "")
+        post(inq["user"], "Noted" + (f": **{d['quantity']:,}**" if d.get("quantity") else "")
+             + (f", for **{projects.get(d['site'])['name']}**" if d.get("site") else f", delivery to **{d['city']}**" if d.get("city") else "")
              + (f", needed by **{_date(d['deadline'])}**" if d.get("deadline") else "") + ". I still need the type before I can look for suppliers.",
              inquiry_id=inq["id"], at=t)
         return _continue_intake(inq, t)
     # electrical options are concrete ratings the user picks ("LED bulb, 9 W B22"); for other items the AI's example specs
     # ("120 cm seat, mesh back") are only illustrations, so choosing the option chooses the type, not those numbers
-    concrete = c.get("domain") == "electrical"
+    # ...but only when they picked the LINE (a number, "the first one") or named its values; "LED bulbs" picks the type, and
+    # the wattage etc. is still theirs to give ("9 W, 3000 K" was only our example)
+    concrete = c.get("domain") == "electrical" and (n is not None or bool(opt and _spec_named(text, opt)))
     choice = (f"{opt['name']}, {opt['spec']}" if concrete else opt["name"]) if opt else (described or text)
     known = next((k for k, v in db.product_types().items() if opt and _norm(v["label"]) == _norm(opt["name"])), None)
     ptype, err, _ = (known, None, None) if known else _resolve_item(choice, choice, t, specific=True)
@@ -1031,6 +1086,20 @@ NEW_REQUEST = re.compile(r"\b(i|we)\s*(?:'d|would)?\s*(want|need|would like|wann
 
 
 def _new_inquiry(actor: dict[str, Any], req: dict[str, Any], text: str, t: datetime, clarify: Optional[dict] = None) -> None:
+    if clarify:
+        clarify["words"] = _DETERMINER.sub("", clarify.get("words", "")) or clarify.get("words", "")  # "some bulbs" -> "bulbs"
+    if clarify and not req.get("product_type"):
+        # "I want to order bulbs" again while the bulb request still waits for its type: carry on with that one, don't open another
+        same = [i for i in state()["inquiries"].values() if i["user"] == actor["email"] and i["status"] == "collecting"
+                and not i["draft"].get("product_type")
+                and _norm((i["draft"].get("clarify") or {}).get("words", "")) == _norm(clarify.get("words", ""))]
+        if same:
+            inq = max(same, key=lambda i: i["created_at"])
+            _merge(inq, {k: v for k, v in req.items() if k not in ("product_type", "specs") and v})
+            _site_from_text(inq, text)
+            inq["draft"]["clarify"] = clarify
+            inq["draft"].setdefault("raw", []).append(text)
+            return _continue_intake(inq, t)
     # an unfinished request of the same item is replaced by the new one, so a later "20 chairs" can't land in a stale draft
     for old in state()["inquiries"].values():
         if (old["user"] == actor["email"] and old["status"] == "collecting" and req.get("product_type")
@@ -1352,6 +1421,49 @@ def _remedy_answer(text: str, u: dict[str, Any], suggested: Optional[str] = None
     return None
 
 
+GO_AHEAD = re.compile(r"^\s*(go ahead|proceed|do (it|that|so)|send (it|that)|ok(ay)?|yes|yeah|yep|sure|fine|agreed|sounds good)\b", re.I)
+ADVICE = re.compile(r"\b(suggest|recommend|advi[cs]e|what should (i|we)|which (is|would be) better|your (view|opinion)|what do you think)\b", re.I)
+
+
+def _claim_in_play(user: str) -> Optional[tuple[dict[str, Any], dict[str, Any]]]:
+    """A complaint the vendor has answered and that we were just talking about (its id in the last few messages)."""
+    recent = " ".join(m.get("text") or "" for m in _chat(user)[-5:])
+    for o in _orders_of(user):
+        for c in reversed(o.get("claims", [])):
+            if c["status"] in ("counter_replacement", "accepted", "partial", "disputed", "evidence_needed") and c["id"] in recent \
+                    and not c.get("closed_by_user"):
+                return o, c
+    return None
+
+
+def _claim_advice(actor: dict[str, Any], text: str, oc: tuple[dict[str, Any], dict[str, Any]], t: datetime) -> None:
+    """"What do you suggest?" after the vendor answered a complaint: advise refund or their replacement from the record,
+    remember it, and act only when the user says go ahead. Never claims anything was sent."""
+    user = actor["email"]
+    o, c = oc
+    th = state()["inquiries"][o["inquiry_id"]]["threads"][o["vendor_id"]]
+    theirs = next((m["text"] for m in reversed(th["messages"]) if m["from"] != "buyer"), "")
+    ours = next((m["text"] for m in reversed(th["messages"]) if m["from"] == "buyer"), "")
+    facts = (_order_record(o) + f"\n- complaint {c['id']}: {c['qty']} units {voice.ISSUE_WORDS.get(c['issue'], c['issue'])}, worth {inr(c['amount'])} incl. GST"
+             + f"\n- our last message to them: {ours[:400]}\n- their latest reply: {theirs[:400]}"
+             + (f"\n- their CURRENT offer: replace the units within {c['days']} days (older day counts no longer apply)" if c.get("days") else "")
+             + "\n- options: insist on the refund, or accept their replacement")
+    reply = brain.converse(f"{text}\n(Recommend ONE option, refund or replacement, and why, in 2-3 sentences, using only these facts. "
+                           "Do not write a message to the vendor and do not say anything was sent.)", user_name=actor["name"], role=actor.get("role", ""),
+                           org=ORG, catalogue=[], context=facts, history=[{"role": m["role"], "text": m["text"]} for m in _chat(user)[-5:-1] if m["text"]],
+                           now=t.strftime("%d %b %Y"))
+    first = re.split(r"(?<=[.!?])\s", reply or "", maxsplit=1)[0]
+    suggested = ("replacement" if re.search(r"replac", first, re.I) and not re.search(r"refund", first, re.I) else
+                 "refund" if re.search(r"refund", first, re.I) else None)
+    if not suggested:  # the model didn't commit: what the user last asked the vendor for stands
+        suggested = "refund" if c.get("remedy") == "refund" else "replacement"
+        reply = (f"I'd stick with the **{suggested}**: " + ("you already told them you can't wait for a replacement." if suggested == "refund"
+                 else "it keeps the site supplied."))
+    act = f"ask **{o['vendor_name']}** again for the refund of {inr(c['amount'])}" if suggested == "refund" else f"accept **{o['vendor_name']}**'s replacement"
+    state().setdefault("pending_claim_advice", {})[user] = {"order_id": o["id"], "claim_id": c["id"], "suggested": suggested, "n": len(_chat(user)) + 1}
+    post(user, f"{reply}\n\nSay **go ahead** and I'll {act} on complaint **{c['id']}**. Nothing is sent until you do.", inquiry_id=o["inquiry_id"], at=t)
+
+
 def _remedy_advice(actor: dict[str, Any], text: str, pend: dict[str, Any], t: datetime) -> None:
     """'What would you suggest?' while we wait for refund / replacement / complaint: the local model advises from the
     order's record (the vendor's history included); the choice stays with the user."""
@@ -1378,6 +1490,31 @@ def _remedy_advice(actor: dict[str, Any], text: str, pend: dict[str, Any], t: da
 def _focus(user: str, ids: list[str]) -> None:
     """The order(s) we're talking about right now, so "3 of them were broken" knows what "them" is."""
     state().setdefault("focus_orders", {})[user] = {"ids": ids, "n": len(_chat(user))}
+
+
+def _related_to_question(text: str, c: dict[str, Any]) -> bool:
+    """Does a reply share a word with what we asked about or with the options we listed? "LED tube light" relates to the
+    bulb question (LED bulb, fluorescent tube), not to the brick question."""
+    def words(s: str) -> set[str]:
+        return {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", s.lower())} - {"the", "and", "with", "for", "type", "one"}
+    pool = words(c.get("words", "")) | {w for o in c.get("options", []) for w in words(f"{o.get('name', '')} {o.get('use', '')}")}
+    return bool(words(text) & pool)
+
+
+def _spec_named(text: str, opt: dict[str, Any]) -> bool:
+    """Does the reply repeat a value of the option's spec ("the 9W one")?"""
+    vals = {re.sub(r"\s+", "", v.lower()) for v in re.findall(r"\d+(?:\.\d+)?\s*[a-z%°]*", opt.get("spec", ""))}
+    said = {re.sub(r"\s+", "", v.lower()) for v in re.findall(r"\d+(?:\.\d+)?\s*[a-z%°]*", text)}
+    return bool(vals & said)
+
+
+_DETERMINER = re.compile(r"^\s*(?:some|a few|few|a|an|the|more|any|several|many)\s+", re.I)
+
+
+def _just_asked_type(user: str, inq: dict[str, Any]) -> bool:
+    """Was our last message (before this one) the "which type?" question of this request?"""
+    last = next((m for m in reversed(_chat(user)[:-1]) if m["role"] == "assistant"), None)
+    return bool(last and last.get("inquiry_id") == inq["id"] and inq["draft"].get("clarify"))
 
 
 def _answers_our_question(user: str, inq: dict[str, Any], req: dict[str, Any]) -> bool:
@@ -1775,13 +1912,19 @@ def _order_issue(actor: dict[str, Any], text: str, u: dict[str, Any], t: datetim
     facts = {"PO": o["id"], "item": o["product"], "quantity ordered": f"{o['quantity']:,}", "delivered on": _date(o["delivered_at"]) if o.get("delivered_at") else "not yet delivered",
              "problem": f"{qty:,} units {voice.ISSUE_WORDS.get(issue, 'not acceptable')}", "what we want": ("an explanation of what went wrong and how you will make it right; we will decide on refund or replacement after your reply"
                       if complaint_only else voice.REMEDY_WORDS.get(remedy, "a replacement or refund of") + f" {qty:,} units"),
-             "value of those units incl. GST": inr(amount), "evidence": "photos and goods-receipt remarks available on request"}
-    draft = brain.draft_message("raise a complaint about a delivery and ask for the remedy, asking them to confirm the timeline", facts,
+             "value of those units incl. GST": inr(amount)}
+    if qty < o["quantity"]:  # given, so the model can say "87 arrived on time" without working it out (worked-out numbers are rejected)
+        facts[{"late": "units delivered on time", "short_supply": "units received"}.get(issue, "units without this problem")] = f"{o['quantity'] - qty:,}"
+    if photos:  # never claim evidence we don't have
+        facts["evidence"] = f"{len(photos)} photo{'s' if len(photos) != 1 else ''} attached"
+    purpose = ("raise a complaint about a delivery and ask for an explanation and their proposal. Do NOT ask for a refund or replacement yet: "
+               "say we will decide after their reply" if complaint_only else "raise a complaint about a delivery and ask for the remedy, asking them to confirm the timeline")
+    draft = brain.draft_message(purpose, facts,
                                 greet="Dear Sir/Madam" if them.name == "Sales Team" else f"Dear {them.first}", sign=f"{me.name}, {me.company}")
     drafted_by = "local AI model (qwen), numbers checked" if draft else "template"
     draft = draft or voice.buyer_complaint(me, them, voice.rng_for(o["id"], "complaint"), {"po_id": o["id"], "qty": o["quantity"], "item": o["product"],
                                                                                         "delivered": o.get("delivered_at"), "affected": qty, "issue": issue,
-                                                                                        "remedy": remedy, "amount": amount})
+                                                                                        "remedy": remedy, "amount": amount, "photos": len(photos)})
     claim = {"id": f"CLM-{uuid4().hex[:6].upper()}", "order_id": o["id"], "issue": issue, "qty": qty,
              "remedy": "complaint_only" if complaint_only else remedy, "amount": amount,
              "unit_total": unit_total, "status": "draft", "created_at": _iso(t), "by": actor["name"]}
@@ -1797,6 +1940,7 @@ def _order_issue(actor: dict[str, Any], text: str, u: dict[str, Any], t: datetim
             f"You want to raise the complaint first and decide on refund or replacement after their reply ({inr(amount)} incl. GST at stake). ")
          + (f"Their delivery note already mentioned {o['damaged']} damaged units. " if o.get("damaged") else "")
          + (f"\n\nYour {len(photos)} photo{'s' if len(photos) != 1 else ''} will be attached as evidence." if photos else
+            "" if issue in ("late", "overcharged") else  # nothing to photograph
             "\n\nYou can attach photos of the problem (📎 below); they'll go with the complaint as evidence.")
          + "\n\nHere's the complaint I'll send. Edit it if you like; **nothing goes out until you approve it**.",
          card={"type": "vendor_message", "data": card}, inquiry_id=inq["id"], gate_id=g["id"], at=t)
@@ -1902,8 +2046,6 @@ def _remedy_change(user: str, text: str, u: dict[str, Any]) -> Optional[tuple[di
     belongs to the existing claim, not a new one."""
     if not _wanted_remedy(text) or NEW_REQUEST.search(text):
         return None
-    if any(re.search(rx, text, re.I) for k, rx in _ISSUE_RULES if k != "late"):
-        return None
     live = [(o, c) for o in _orders_of(user) for c in o.get("claims", [])
             if c["status"] not in ("draft", "rejected", "superseded") and not c.get("closed_by_user")]
     if not live:
@@ -1912,7 +2054,14 @@ def _remedy_change(user: str, text: str, u: dict[str, Any]) -> Optional[tuple[di
              or _norm(o["vendor_name"]).split()[0] in _norm(text).split()]
     focus = set(_focus_ids(user, recent=8))
     pool = named or [(o, c) for o, c in live if o["id"] in focus] or live
-    return max(pool, key=lambda oc: oc[1].get("answered_at") or oc[1].get("created_at") or "")
+    o, c = max(pool, key=lambda oc: oc[1].get("answered_at") or oc[1].get("created_at") or "")
+    # A problem word is a NEW problem only if it's a different problem or comes with a new count of units:
+    # "send this photo as proof of the defect" still refers to the defect already claimed.
+    issues = {k for k, rx in _ISSUE_RULES if k != "late" and re.search(rx, text, re.I)}
+    counts = [int(x) for x in re.findall(r"(?<![\d.,])\d[\d,]*(?![\d.])", DURATION.sub(" ", parse.no_money(text)).replace(",", ""))]
+    if issues and (issues - {c["issue"]} or any(n != c["qty"] for n in counts)):
+        return None
+    return o, c
 
 
 def _open_claim(user: str) -> Optional[tuple[dict[str, Any], dict[str, Any]]]:
@@ -1940,7 +2089,7 @@ def _claim_followup(actor: dict[str, Any], oc: tuple[dict[str, Any], dict[str, A
         post(o["user"], f"Told **{o['vendor_name']}** the replacement is fine. Complaint **{claim['id']}** is settled: {claim['agreed_qty']:,} units to be replaced.",
              inquiry_id=inq["id"], at=t)
         return
-    if claim["status"] == "counter_replacement" or (claim["status"] in ("accepted", "raised") and not photos):
+    if claim["status"] in ("counter_replacement", "accepted", "raised"):  # a photo can come with "ask for a refund instead"
         wanted = _wanted_remedy(text)
         current = claim.get("remedy")
         if claim["status"] == "accepted":  # what they agreed to; a plain complaint is settled by replacement unless money was asked for
@@ -1948,8 +2097,8 @@ def _claim_followup(actor: dict[str, Any], oc: tuple[dict[str, Any], dict[str, A
         if claim["status"] == "counter_replacement":
             current = "replacement"  # what they offered
         if wanted and wanted != current:
-            return _switch_remedy(actor, o, claim, wanted, current, text, t)
-        if wanted and claim["status"] == "accepted":
+            return _switch_remedy(actor, o, claim, wanted, current, text, t, photos)
+        if wanted and claim["status"] == "accepted" and not photos:
             post(o["user"], f"**{o['vendor_name']}** already agreed to a {wanted.replace('_', ' ')} on complaint **{claim['id']}** "
                  f"({claim.get('agreed_qty') or claim['qty']:,} units). Nothing more to ask for; I'll keep an eye on it.", inquiry_id=inq["id"], at=t)
             return
@@ -1963,8 +2112,11 @@ def _claim_followup(actor: dict[str, Any], oc: tuple[dict[str, Any], dict[str, A
     evidence = bool(photos) or bool(re.search(r"photo|picture|image|grn|evidence|proof|video", text, re.I))
     said = re.sub(r"\s+", " ", text).strip()
     shown = f"{len(photos)} photo{'s' if len(photos) != 1 else ''} attached" if photos else ""
-    body = (f"As requested on PO {o['id']} (claim for {claim['qty']:,} units): " + (f"{shown}. " if photos else "")
-            + (f"Our site team's note: \"{said[:300]}\". " if said and said != "photos attached" else "") if evidence else
+    note = said if re.search(r"\bgrn\b|\bnote|\bremark", said, re.I) else ""  # pass on a GRN note, never our chat instructions
+    body = ((f"As requested on PO {o['id']} (claim {claim['id']}, {claim['qty']:,} units): " if claim["status"] == "evidence_needed" else
+             f"On PO {o['id']} (claim {claim['id']}, {claim['qty']:,} units {voice.ISSUE_WORDS.get(claim['issue'], 'affected')}): ")
+            + (f"{shown} as evidence. " if photos else "")
+            + (f"Our site team's note: \"{note[:300]}\". " if note else "") if evidence else
             f"On PO {o['id']}: we would like the refund for the {claim['qty']:,} units as raised, not a replacement. ") + "Please confirm the settlement."
     msg = voice._wrap(body, me, them, r)
     _say(th, "buyer", msg, t, kind="complaint", data={"claim_id": claim["id"], "evidence": evidence, "photos": len(photos)})
@@ -1986,7 +2138,8 @@ def _claim_followup(actor: dict[str, Any], oc: tuple[dict[str, Any], dict[str, A
 REMEDY_WORDS = {"refund": "a refund", "replacement": "a replacement", "credit_note": "a credit note", "discount": "a discount", "complaint_only": "an explanation"}
 
 
-def _switch_remedy(actor: dict[str, Any], o: dict[str, Any], claim: dict[str, Any], wanted: str, current: Optional[str], text: str, t: datetime) -> None:
+def _switch_remedy(actor: dict[str, Any], o: dict[str, Any], claim: dict[str, Any], wanted: str, current: Optional[str], text: str, t: datetime,
+                   photos: Optional[list] = None) -> None:
     """Ask the vendor to settle the same claim differently (e.g. refund instead of the replacement they agreed to)."""
     inq = state()["inquiries"][o["inquiry_id"]]
     th = inq["threads"][o["vendor_id"]]
@@ -1998,10 +2151,17 @@ def _switch_remedy(actor: dict[str, Any], o: dict[str, Any], claim: dict[str, An
            " A replacement doesn't work for us any more." if current == "replacement" else "")
     ask = f"{REMEDY_WORDS[wanted]} for the {qty:,} units" + (f" ({inr(amount)} incl. GST)" if wanted in ("refund", "credit_note") else "")
     instead = f" instead of {REMEDY_WORDS.get(current, 'what was agreed')}" if current and current != "complaint_only" else ""
-    body = f"On PO {o['id']}, claim {claim['id']}: we would like {ask}{instead}.{why} Please confirm the settlement and the timeline."
+    photos = photos or []
+    shown = f"{len(photos)} photo{'s' if len(photos) != 1 else ''} of the {voice.ISSUE_WORDS.get(claim['issue'], 'affected')} units" if photos else ""
+    body = (f"On PO {o['id']}, claim {claim['id']}: we would like {ask}{instead}.{why}"
+            + (f" {shown[0].upper() + shown[1:]} {'are' if len(photos) != 1 else 'is'} attached as evidence." if photos else "")
+            + " Please confirm the settlement and the timeline.")
     msg = voice._wrap(body, me, them, voice.rng_for(o["id"], claim["id"], len(th["messages"])))
-    _say(th, "buyer", msg, t, kind="complaint", data={"claim_id": claim["id"], "remedy": wanted})
+    _say(th, "buyer", msg, t, kind="complaint", data={"claim_id": claim["id"], "remedy": wanted, "photos": len(photos)})
     th["messages"][-1].update(name=actor.get("name"), by_user=True)
+    if photos:
+        th["messages"][-1]["attachments"] = photos
+        claim["photos"] = claim.get("photos", []) + photos
     claim.setdefault("history", []).append({"at": _iso(t), "status": claim["status"], "remedy": current, "agreed_qty": claim.get("agreed_qty")})
     claim.update(status="raised", remedy=wanted, qty=qty, amount=amount, round=claim.get("round", 0) + 1)
     _timeline(inq, f"Complaint {claim['id']}: asked {th['vendor_name']} for {REMEDY_WORDS[wanted]} instead of {REMEDY_WORDS.get(current or '', 'the earlier remedy')}", t)
@@ -2010,7 +2170,8 @@ def _switch_remedy(actor: dict[str, Any], o: dict[str, Any], claim: dict[str, An
                 t, order_id=o["id"])
     _focus(o["user"], [o["id"]])
     post(o["user"], f"Asked **{o['vendor_name']}** for {ask}{instead} on complaint **{claim['id']}** ({o['id']})"
-         + (f", saying you can't wait {days[0]} days" if why.startswith(" We can't") else "") + ".\n\n"
+         + (f", saying you can't wait {days[0]} days" if why.startswith(" We can't") else "")
+         + (f", with your {len(photos)} photo{'s' if len(photos) != 1 else ''} attached as evidence" if photos else "") + ".\n\n"
          f"> {body}\n\nI'll tell you their answer.", inquiry_id=inq["id"], at=t)
 
 
@@ -2145,6 +2306,9 @@ def _continue_intake(inq: dict[str, Any], t: datetime) -> None:
     d = inq["draft"]
     inq["title"] = _title(d)
     user = inq["user"]
+    if d.get("clarify") and d.get("product_type"):
+        d.pop("clarify")  # the type is known now: asking "which type?" again would forget what the user chose
+        inq["title"] = _title(d)
     if c := d.get("clarify"):
         inq["status"] = "collecting"
         word = c["words"]
@@ -3956,13 +4120,46 @@ def thread_view(inq: dict[str, Any], vid: str) -> dict[str, Any]:
             "orders": [view_order(state()["orders"][o]) for o in inq["order_ids"] if state()["orders"][o]["vendor_id"] == vid]}
 
 
+DELETABLE = {"collecting", "choosing_sources", "awaiting_rfq_approval", "no_match", "cancelled"}
+
+
+def deletable(inq: dict[str, Any]) -> bool:
+    """An incomplete request that never reached a vendor: no RFQ sent, no vendor threads, no orders and no search still running.
+    Anything a vendor has seen stays on record (cancel it instead)."""
+    return (inq["status"] in DELETABLE and not inq["threads"] and not inq["order_ids"]
+            and not (inq.get("rfq") or {}).get("sent_at") and not ((inq.get("sourcing") or {}).get("pending")))
+
+
+def delete_inquiries(actor: dict[str, Any], ids: list[str]) -> dict[str, Any]:
+    """Remove incomplete requests. The owner can delete their own; a procurement manager or admin can delete anyone's."""
+    with LOCK:
+        inqs = state()["inquiries"]
+        done, skipped = [], []
+        for iid in ids:
+            inq = inqs.get(iid)
+            if not inq:
+                skipped.append({"id": iid, "reason": "not found"})
+            elif inq["user"] != actor["email"] and actor.get("role") not in APPROVER_ROLES | {"admin"}:
+                skipped.append({"id": iid, "reason": "not yours"})
+            elif not deletable(inq):
+                skipped.append({"id": iid, "reason": f"{INQ_LABEL.get(inq['status'], inq['status'])}: already sent to vendors or in progress"})
+            else:
+                del inqs[iid]
+                done.append(iid)
+        if done:
+            gone = set(done)
+            state()["events"] = [e for e in state()["events"] if e.get("inquiry_id") not in gone]
+            save()
+        return {"deleted": done, "skipped": skipped}
+
+
 def view_inquiry(inq: dict[str, Any], full: bool = True) -> dict[str, Any]:
     pending = inq["gates"].get(inq["gate"]) if inq.get("gate") else None
     out = {"id": inq["id"], "title": inq.get("title") or _title(inq["draft"]), "status": inq["status"],
            "status_label": INQ_LABEL.get(inq["status"], inq["status"]), "created_at": inq["created_at"], "created_by": inq["created_by"]["name"],
            "requirement": inq.get("requirement"), "draft": {k: v for k, v in inq["draft"].items() if k != "raw"},
            "rfq": inq["rfq"], "pending_gate": pending if pending and pending["status"] == "pending" else None,
-           "vendor_counts": {}, "order_ids": inq["order_ids"]}
+           "vendor_counts": {}, "order_ids": inq["order_ids"], "deletable": deletable(inq)}
     for th in inq["threads"].values():
         out["vendor_counts"][th["status"]] = out["vendor_counts"].get(th["status"], 0) + 1
     if full:

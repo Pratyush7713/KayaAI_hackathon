@@ -4555,6 +4555,3626 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ONL-B3CA50",
+   "name": "Changi Light Lounge",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.1444602,
+   "lon": 72.8239162,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": "https://changilighting.com/",
+    "address": "33, Andheri West"
+   },
+   "payment_terms": "100% advance",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-B3CA50-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 0,
+     "list_price": 61.04,
+     "floor_price": 51.48,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 3,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3135,
+      "start_lag_days": 14
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "https": true,
+    "domain": {
+     "domain": "changilighting.com",
+     "registered": "2010-02-13",
+     "source": "https://rdap.org/domain/changilighting.com"
+    },
+    "osm_since": "2024-12-11",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 7.2,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/12411907768",
+    "osm_id": "node/12411907768",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [
+     {
+      "url": "https://changilighting.com/",
+      "why": "not reachable (ConnectError)"
+     }
+    ],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "sells lighting products"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "website",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Changi Light Lounge on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b961.04 per unit + 12% GST. Stock: nothing ready right now, we'll arrange it; for 750 we need about 17 days to dispatch to Mumbai. Payment: 100% advance. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-16T03:45:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-11A7BE",
+   "name": "New Kirti Electricals and Hardware",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.0637136,
+   "lon": 72.829482,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": "+919819726559",
+    "email": null,
+    "website": null,
+    "address": "63, Dr. BR Ambedkar Road, 400050"
+   },
+   "payment_terms": "50% advance, 50% before dispatch",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-11A7BE-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 74,
+     "list_price": 59.18,
+     "floor_price": 49.38,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 4,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3025,
+      "start_lag_days": 6
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2023-12-25",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 8.9,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/11453052269",
+    "osm_id": "node/11453052269",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "sells electrical goods"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across New Kirti Electricals and Hardware on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b959.18 per unit + 12% GST. Stock: 74 ready; for 750 we need about 10 days to dispatch to Mumbai. Payment: 50% advance, 50% before dispatch. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-16T05:11:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-CA3E46",
+   "name": "AMS Electrical",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.0856215,
+   "lon": 72.8819298,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "50% advance, 50% before dispatch",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-CA3E46-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 587,
+     "list_price": 57.58,
+     "floor_price": 52.52,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 2,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3708,
+      "start_lag_days": 11
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2023-12-23",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 3.5,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/11445798292",
+    "osm_id": "node/11445798292",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop sells LED bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across AMS Electrical on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b957.58 per unit + 12% GST. Stock: 587 ready; for 750 we need about 13 days to dispatch to Mumbai. Payment: 50% advance, 50% before dispatch. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-16T07:03:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-4B504E",
+   "name": "Shree Khatpal Electric and Hardware Store",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.080617,
+   "lon": 72.8897871,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-4B504E-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 0,
+     "list_price": 56.77,
+     "floor_price": 49.2,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 5,
+     "supply": {
+      "kind": "restock",
+      "per_month": 432,
+      "start_lag_days": 9
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2023-12-23",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 5.4,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/11445779712",
+    "osm_id": "node/11445779712",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "sells electrical items"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Shree Khatpal Electric and Hardware Store on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b956.77 per unit + 12% GST. Stock: nothing ready right now, we'll arrange it; for 750 we need about 14 days to dispatch to Mumbai. Payment: 30% advance, 70% on delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-16T03:49:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-8ECB2E",
+   "name": "Spectrum Lights",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.0595677,
+   "lon": 72.8361827,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "50% advance, 50% before dispatch",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-8ECB2E-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 589,
+     "list_price": 55.49,
+     "floor_price": 47.25,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 6,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3702,
+      "start_lag_days": 6
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2024-11-19",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 4.2,
+     "concession": 0.4,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/12353886190",
+    "osm_id": "node/12353886190",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "sells lighting products"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Spectrum Lights on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b955.49 per unit + 12% GST. Stock: 589 ready; for 750 we need about 12 days to dispatch to Mumbai. Payment: 50% advance, 50% before dispatch. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2029-02-16T06:29:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-EBED77",
+   "name": "Ramesh Electric Stores",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.0542216,
+   "lon": 72.8363362,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": "407"
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-EBED77-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 0,
+     "list_price": 57.3,
+     "floor_price": 48.75,
+     "moq": 25,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 3,
+     "supply": {
+      "kind": "restock",
+      "per_month": 970,
+      "start_lag_days": 8
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2024-11-16",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 4.6,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/12346657505",
+    "osm_id": "node/12346657505",
+    "found_at": "2026-12-06T11:59:30+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "Electrical shop sells LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Ramesh Electric Stores on OpenStreetMap. We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b957.30 per unit + 12% GST. Stock: nothing ready right now, we'll arrange it; for 750 we need about 11 days to dispatch to Mumbai. Payment: 100% against delivery. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2029-02-16T06:29:33.784658+00:00",
+      "simulated": true
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true
+  },
+  {
+   "id": "ONL-BD4DCF",
+   "name": "Nagarik",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.1222596,
+   "lon": 72.830285,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-BD4DCF-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 660,
+     "list_price": 54.67,
+     "floor_price": 45.45,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3569,
+      "start_lag_days": 7
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-02-25",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 8.9,
+     "concession": 0.5,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "full"
+    },
+    "reliability": {
+     "tier": "excellent",
+     "on_time_prob": 0.92,
+     "delay_days": [
+      1,
+      3
+     ],
+     "honesty": 0.95,
+     "damage_rate": 0.002
+    }
+   },
+   "online": {
+    "found_via": "Referral from Wattana Electro Industries (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/13598885132",
+    "osm_id": "node/13598885132",
+    "found_at": "2029-02-16T03:05:33.784658+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Nagarik on Referral from Wattana Electro Industries (listed on OpenStreetMap). We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b954.67 per unit + 12% GST. Stock: 660 ready; for 750 we need about 14 days to dispatch to Mumbai. Payment: 100% against delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-16T06:36:33.784658+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-013",
+      "name": "Wattana Electro Industries",
+      "relation": "customers",
+      "at": "2029-02-16T03:05:33.784658+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Imran Rao, Wattana Electro Industries",
+     "vendor_id": "VND-013",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.944,
+     "at": "2029-02-16T03:05:33.784658+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Vikram Iyer",
+     "role": "admin head",
+     "org": "a builder's site office",
+     "area": "the same area",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": false,
+      "days_late": 2,
+      "quality": 4.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.829,
+     "at": "2029-02-16T03:05:33.784658+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Vikram Iyer, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Imran Rao mentioned you bought led bulbs from Nagarik. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Vikram Iyer (admin head, a builder's site office)",
+       "text": "There was a delay of 2 days, we had to call them many times; quality is decent for the price. They are polite and reply on WhatsApp. They gave a proper GST bill. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Agarwal",
+     "role": "proprietor",
+     "org": "a coaching centre",
+     "area": "the same area",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.944,
+     "at": "2029-02-16T03:05:33.784658+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Gaurav Agarwal. Imran Rao gave me your name. We're considering Nagarik for led bulbs; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Agarwal (proprietor, a coaching centre)",
+       "text": "They delivered on the date they gave; quality is very good, no complaints. The owner is very cooperative. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-340106",
+   "name": "Riddhi Siddhi Fans & Lights",
+   "type": "dealer",
+   "city": "Mumbai",
+   "state": "Maharashtra",
+   "lat": 19.0633412,
+   "lon": 72.8294025,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-340106-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 280,
+     "list_price": 60.1,
+     "floor_price": 50.81,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 3,
+     "supply": {
+      "kind": "restock",
+      "per_month": 2530,
+      "start_lag_days": 11
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2023-10-29",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 7.0,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "Referral from Sparcura Power Solutions (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/11298617833",
+    "osm_id": "node/11298617833",
+    "found_at": "2029-02-16T03:05:33.784658+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Riddhi Siddhi Fans & Lights on Referral from Sparcura Power Solutions (listed on OpenStreetMap). We need led bulb for a site in Mumbai. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Mumbai, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-16T03:05:33.784658+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b960.10 per unit + 12% GST. Stock: 280 ready; for 750 we need about 14 days to dispatch to Mumbai. Payment: 100% against delivery. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2029-02-16T06:31:33.784658+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-036",
+      "name": "Sparcura Power Solutions",
+      "relation": "customers",
+      "at": "2029-02-16T03:05:33.784658+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Gurpreet Pillai, Sparcura Power Solutions",
+     "vendor_id": "VND-036",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.906,
+     "at": "2029-02-16T03:05:33.784658+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Anand Nair",
+     "role": "facilities in-charge",
+     "org": "a law firm",
+     "area": "the same area",
+     "via": "Sparcura Power Solutions",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.962,
+     "at": "2029-02-16T03:05:33.784658+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Anand Nair, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Gurpreet Pillai mentioned you bought led bulbs from Riddhi Siddhi Fans & Lights. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Anand Nair (facilities in-charge, a law firm)",
+       "text": "Delivery was on time; quality is very good, no complaints. They are polite and reply on WhatsApp. They gave a proper GST bill. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-BF0BD8",
+   "name": "Sree Swamy Electrical",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.4788679,
+   "lon": 73.8303488,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "email": null,
+    "phone": "09822701874",
+    "website": null,
+    "address": "Hingane Internal Road, Pune, 411051"
+   },
+   "payment_terms": "100% advance",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-BF0BD8-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 458,
+     "list_price": 47.86,
+     "floor_price": 43.12,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3091,
+      "start_lag_days": 14
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2022-10-17",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 2.8,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/10108645154",
+    "osm_id": "node/10108645154",
+    "found_at": "2026-12-06T13:02:49+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop sells LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Sree Swamy Electrical on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-03-05T14:25:34.609033+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b947.86 per unit + 12% GST. Stock: 458 ready; for 750 we need about 21 days to dispatch to Pune. Payment: 100% advance. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-03-05T16:28:34.609033+00:00",
+      "simulated": true
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00",
+    "referred_by": [
+     {
+      "vendor_id": "VND-028",
+      "name": "Arcaro Electric Supply Co",
+      "relation": "bought",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Suresh Rao, Arcaro Electric Supply Co",
+     "vendor_id": "VND-028",
+     "relation": "bought",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.906,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Neha Patil",
+     "role": "partner",
+     "org": "a CA firm",
+     "area": "Hingane Internal Road",
+     "via": "Arcaro Electric Supply Co",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.887,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Neha Patil. Suresh Rao gave me your name. We're considering Sree Swamy Electrical for modular switch boards; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Neha Patil (partner, a CA firm)",
+       "text": "They kept the date, no follow-up needed; quality is decent for the price. They are polite and reply on WhatsApp. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-22E979",
+   "name": "Roopkala Electricals",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.761836,
+   "lon": 73.5568272,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "email": null,
+    "phone": "+91 83904 99144",
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-22E979-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 196,
+     "list_price": 53.51,
+     "floor_price": 49.66,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 5,
+     "supply": {
+      "kind": "restock",
+      "per_month": 926,
+      "start_lag_days": 8
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2025-12-12",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 6.3,
+     "concession": 0.5,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "excellent",
+     "on_time_prob": 0.92,
+     "delay_days": [
+      1,
+      3
+     ],
+     "honesty": 0.95,
+     "damage_rate": 0.002
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/13371314423",
+    "osm_id": "node/13371314423",
+    "found_at": "2026-12-06T13:02:49+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop sells LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Roopkala Electricals on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-03-05T14:25:34.669801+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b953.51 per unit + 12% GST. Stock: 196 ready; for 750 we need about 13 days to dispatch to Pune. Payment: 100% against delivery. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2029-03-05T16:38:34.669801+00:00",
+      "simulated": true
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00",
+    "referred_by": [
+     {
+      "vendor_id": "VND-055",
+      "name": "Kavion Enterprises",
+      "relation": "customers",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Rakesh Kulkarni, Kavion Enterprises",
+     "vendor_id": "VND-055",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 5.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.963,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Priya Agarwal",
+     "role": "purchase executive",
+     "org": "an architecture studio",
+     "area": "the same area",
+     "via": "Kavion Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 5.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.963,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Priya Agarwal. Rakesh Kulkarni gave me your name. We're considering Roopkala Electricals for modular switch boards; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Priya Agarwal (purchase executive, an architecture studio)",
+       "text": "They delivered on the date they gave; quality is very good, no complaints. The owner is very cooperative. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-73E74D",
+   "name": "Roopkala Electrical",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.76211,
+   "lon": 73.5566886,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "email": null,
+    "website": null,
+    "phone": "+91 83904 99144",
+    "address": null,
+    "person": null
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-73E74D-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 998,
+     "list_price": 54.47,
+     "floor_price": 45.27,
+     "moq": 5,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 3,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3999,
+      "start_lag_days": 14
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2025-12-12",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 2.6,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "unknown",
+     "on_time_prob": 0.7,
+     "delay_days": [
+      2,
+      8
+     ],
+     "honesty": 0.7,
+     "damage_rate": 0.01
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/13371324923",
+    "osm_id": "node/13371324923",
+    "found_at": "2026-12-06T13:02:49+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop sells LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Good morning, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Roopkala Electrical on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-03-05T14:25:34.714948+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b954.47 per unit + 12% GST. Stock: 998 ready; for 750 we need about 3 days to dispatch to Pune. Payment: 30% advance, 70% on delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-03-05T17:29:34.714948+00:00",
+      "simulated": true
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00",
+    "referred_by": []
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": []
+  },
+  {
+   "id": "ONL-B7C643",
+   "name": "Ronit Electrical",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.7626822,
+   "lon": 73.5572726,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "email": null,
+    "website": null,
+    "phone": "+91 96659 60265",
+    "address": null,
+    "person": null
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-B7C643-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 589,
+     "list_price": 58.95,
+     "floor_price": 51.91,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 2447,
+      "start_lag_days": 8
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2025-12-12",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 8.1,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "partial"
+    },
+    "reliability": {
+     "tier": "excellent",
+     "on_time_prob": 0.92,
+     "delay_days": [
+      1,
+      3
+     ],
+     "honesty": 0.95,
+     "damage_rate": 0.002
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/13371324944",
+    "osm_id": "node/13371324944",
+    "found_at": "2026-12-06T12:15:21+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop sells LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "phone"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Ronit Electrical on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-18T02:30:06.337835+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes, we deal in that. Rate: \u20b958.95 per unit + 12% GST. Stock: 589 ready; for 750 we need about 15 days to dispatch to Pune. Payment: 30% advance, 70% on delivery. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2029-02-18T06:21:06.337835+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-056",
+      "name": "Urjaro Electric Stores",
+      "relation": "friend",
+      "at": "2029-03-05T12:52:28.268034+00:00"
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00"
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Suresh Nair, Urjaro Electric Stores",
+     "vendor_id": "VND-056",
+     "relation": "friend",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 5.0,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.925,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Kulkarni",
+     "role": "purchase executive",
+     "org": "a hospital's admin wing",
+     "area": "Pune",
+     "via": "Urjaro Electric Stores",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.944,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Gaurav Kulkarni. Suresh Nair gave me your name. We're considering Ronit Electrical for led bulbs; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Kulkarni (purchase executive, a hospital's admin wing)",
+       "text": "They delivered on the date they gave; quality is very good, no complaints. The owner is very cooperative. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-4DADDF",
+   "name": "Exide battery",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5980545,
+   "lon": 73.7744169,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "email": null,
+    "phone": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "50% advance, 50% before dispatch",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-4DADDF-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 692,
+     "list_price": 49.84,
+     "floor_price": 46.12,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 492,
+      "start_lag_days": 15
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2023-06-28",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 4.1,
+     "concession": 0.3,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "full"
+    },
+    "reliability": {
+     "tier": "excellent",
+     "on_time_prob": 0.92,
+     "delay_days": [
+      1,
+      3
+     ],
+     "honesty": 0.95,
+     "damage_rate": 0.002
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/11012610331",
+    "osm_id": "node/11012610331",
+    "found_at": "2026-12-06T12:15:21+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "unclear",
+     "reason": "not related to LED Bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Exide battery on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-18T02:30:06.363584+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b949.84 per unit + 12% GST. Stock: 692 ready; for 750 we need about 22 days to dispatch to Pune. Payment: 50% advance, 50% before dispatch. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2029-02-18T05:32:06.363584+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-047",
+      "name": "Dhruvtrix Electrical Distributors",
+      "relation": "heard",
+      "at": "2029-03-05T12:52:28.268034+00:00"
+     },
+     {
+      "vendor_id": "VND-033",
+      "name": "Narmora Electric Supply Co",
+      "relation": "bought",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00"
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Neha Patel, Dhruvtrix Electrical Distributors",
+     "vendor_id": "VND-047",
+     "relation": "heard",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": null,
+      "would_rebuy": true
+     },
+     "score": 0.981,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Anand Nair",
+     "role": "operations manager",
+     "org": "a law firm",
+     "area": "Pune",
+     "via": "Dhruvtrix Electrical Distributors",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.981,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Anand Nair, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Neha Patel mentioned you bought led bulbs from Exide battery. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Anand Nair (operations manager, a law firm)",
+       "text": "They kept the date, no follow-up needed; quality is very good, no complaints. The owner is very cooperative. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "referrer",
+     "name": "Sanjay Shah, Narmora Electric Supply Co",
+     "vendor_id": "VND-033",
+     "relation": "bought",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.962,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Kavita Joshi",
+     "role": "partner",
+     "org": "a builder's site office",
+     "area": "the same area",
+     "via": "Narmora Electric Supply Co",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 3.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.944,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Kavita Joshi. Sanjay Shah gave me your name. We're considering Exide battery for modular switch boards; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Kavita Joshi (partner, a builder's site office)",
+       "text": "Delivery was on time; quality is very good, no complaints. They are polite and reply on WhatsApp. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-6138A0",
+   "name": "Elthor",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.6408258,
+   "lon": 73.7567303,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "email": null,
+    "phone": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-6138A0-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 0,
+     "list_price": 54.03,
+     "floor_price": 50.09,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 5,
+     "supply": {
+      "kind": "restock",
+      "per_month": 701,
+      "start_lag_days": 5
+     },
+     "warranty_months": 6,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2024-08-25",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 3.4,
+     "concession": 0.4,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "excellent",
+     "on_time_prob": 0.92,
+     "delay_days": [
+      1,
+      3
+     ],
+     "honesty": 0.95,
+     "damage_rate": 0.002
+    }
+   },
+   "online": {
+    "found_via": "OpenStreetMap",
+    "source_url": "https://www.openstreetmap.org/node/12135439156",
+    "osm_id": "node/12135439156",
+    "found_at": "2026-12-06T13:02:49+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": {
+     "verdict": "supplier",
+     "reason": "electrical shop likely sells LED bulbs"
+    },
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Elthor on OpenStreetMap. We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-03-05T14:25:34.832021+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b954.03 per unit + 12% GST. Stock: nothing ready right now, we'll arrange it; for 750 we need about 10 days to dispatch to Pune. Payment: 30% advance, 70% on delivery. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2029-03-05T17:58:34.832021+00:00",
+      "simulated": true
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2026-12-06T12:15:21+00:00",
+    "referred_by": [
+     {
+      "vendor_id": "VND-033",
+      "name": "Narmora Electric Supply Co",
+      "relation": "friend",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Sanjay Shah, Narmora Electric Supply Co",
+     "vendor_id": "VND-033",
+     "relation": "friend",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.944,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Kavita Nair",
+     "role": "proprietor",
+     "org": "an architecture studio",
+     "area": "the same area",
+     "via": "Narmora Electric Supply Co",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.5,
+      "behaviour": 5.0,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.963,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Kavita Nair. Sanjay Shah gave me your name. We're considering Elthor for modular switch boards; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Kavita Nair (proprietor, an architecture studio)",
+       "text": "Delivery was on time; quality is very good, no complaints. The owner is very cooperative. I'm not sure they're registered, they first offered a bill without GST. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Pillai",
+     "role": "office manager",
+     "org": "a law firm",
+     "area": "the same area",
+     "via": "Narmora Electric Supply Co",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 2.5,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.831,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Gaurav Pillai, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Sanjay Shah mentioned you bought modular switch boards from Elthor. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Pillai (office manager, a law firm)",
+       "text": "Delivery was on time; quality is decent for the price. Their staff was rude when we complained. They're a registered firm, GST invoice was given. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-AF26CD",
+   "name": "Swami Krupa Power Systems",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5017561,
+   "lon": 73.748186,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "email": null,
+    "website": null,
+    "phone": null,
+    "address": null,
+    "person": null
+   },
+   "payment_terms": "100% advance",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-AF26CD-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 240,
+     "list_price": 59.0,
+     "floor_price": 49.11,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 2,
+     "supply": {
+      "kind": "restock",
+      "per_month": 2580,
+      "start_lag_days": 11
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2022-12-08",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 2.4,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "Referral from Wattana Electro Industries (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/10246133023",
+    "osm_id": "node/10246133023",
+    "found_at": "2029-02-18T01:16:40.660783+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Swami Krupa Power Systems on Referral from Wattana Electro Industries (listed on OpenStreetMap). We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-18T01:27:18.155347+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b959.00 per unit + 12% GST. Stock: 240 ready; for 750 we need about 13 days to dispatch to Pune. Payment: 100% advance. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-02-18T03:09:18.155347+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-013",
+      "name": "Wattana Electro Industries",
+      "relation": "customers",
+      "at": "2029-02-18T01:16:40.660783+00:00"
+     },
+     {
+      "vendor_id": "VND-013",
+      "name": "Wattana Electro Industries",
+      "relation": "customers",
+      "at": "2029-03-05T12:52:28.268034+00:00"
+     }
+    ],
+    "found_for": [
+     "x_led_bulb"
+    ],
+    "first_found_at": "2029-02-18T01:16:40.660783+00:00"
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Imran Rao, Wattana Electro Industries",
+     "vendor_id": "VND-013",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.887,
+     "at": "2029-02-18T01:16:40.660783+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Vikram Iyer",
+     "role": "admin head",
+     "org": "a builder's site office",
+     "area": "the same area",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": false,
+      "days_late": 4,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": true,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.627,
+     "at": "2029-02-18T01:16:40.660783+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Vikram Iyer. Imran Rao gave me your name. We're considering Swami Krupa Power Systems for led bulbs; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Vikram Iyer (admin head, a builder's site office)",
+       "text": "There was a delay of 4 days, we had to call them many times; quality is very good, no complaints. The owner is very cooperative. After the order they asked for extra transport charges that weren't discussed. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Agarwal",
+     "role": "proprietor",
+     "org": "a coaching centre",
+     "area": "the same area",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 3.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2029-02-18T01:16:40.660783+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Gaurav Agarwal, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Imran Rao mentioned you bought led bulbs from Swami Krupa Power Systems. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Agarwal (proprietor, a coaching centre)",
+       "text": "They kept the date, no follow-up needed; quality is decent for the price. They're okay to deal with, a bit slow to respond. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "referrer",
+     "name": "Imran Rao, Wattana Electro Industries",
+     "vendor_id": "VND-013",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.887,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Vikram Iyer",
+     "role": "admin head",
+     "org": "a builder's site office",
+     "area": "Pune",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": false,
+      "days_late": 4,
+      "quality": 4.5,
+      "behaviour": 4.5,
+      "extra_money": true,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.627,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Good afternoon Vikram Iyer. Imran Rao gave me your name. We're considering Swami Krupa Power Systems for led bulbs; how was your experience with them (delivery, quality, after-sales, any surprises in billing)?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Vikram Iyer (admin head, a builder's site office)",
+       "text": "There was a delay of 4 days, we had to call them many times; quality is very good, no complaints. The owner is very cooperative. After the order they asked for extra transport charges that weren't discussed. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    },
+    {
+     "kind": "customer",
+     "name": "Gaurav Agarwal",
+     "role": "proprietor",
+     "org": "a coaching centre",
+     "area": "Pune",
+     "via": "Wattana Electro Industries",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 3.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2029-03-05T12:52:28.268034+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Gaurav Agarwal, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Imran Rao mentioned you bought led bulbs from Swami Krupa Power Systems. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Gaurav Agarwal (proprietor, a coaching centre)",
+       "text": "They kept the date, no follow-up needed; quality is decent for the price. They're okay to deal with, a bit slow to respond. They gave a proper GST bill. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-D969AB",
+   "name": "Omkar Electricals",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5607018,
+   "lon": 73.802905,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": "New DP Road, Pune, 411007"
+   },
+   "payment_terms": "30% advance, 70% on delivery",
+   "categories": [
+    "x_led_bulb"
+   ],
+   "products": [
+    {
+     "sku": "WEB-D969AB-X_LED_",
+     "type": "x_led_bulb",
+     "name": "LED bulb",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 0.005,
+     "hsn": "8539",
+     "gst_pct": 12,
+     "stock": 88,
+     "list_price": 60.6,
+     "floor_price": 54.09,
+     "moq": 10,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 1640,
+      "start_lag_days": 5
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2024-01-24",
+    "physical_address": true
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "firm",
+     "opening_markup_pct": 2.6,
+     "concession": 0.3,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "full"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "Referral from Neelvik Agencies (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/11546228222",
+    "osm_id": "node/11546228222",
+    "found_at": "2029-02-18T01:16:40.660783+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location",
+     "address"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Omkar Electricals on Referral from Neelvik Agencies (listed on OpenStreetMap). We need led bulb for a site in Pune. Could you tell me do you deal in led bulb, your rate for about 750 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-02-18T01:42:51.565801+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b960.60 per unit + 12% GST. Stock: 88 ready; for 750 we need about 12 days to dispatch to Pune. Payment: 30% advance, 70% on delivery. GST invoice will be given. Send the PO on mail and we'll confirm.",
+      "at": "2029-02-18T04:01:51.565801+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-059",
+      "name": "Neelvik Agencies",
+      "relation": "friend",
+      "at": "2029-02-18T01:16:40.660783+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Farah Banerjee, Neelvik Agencies",
+     "vendor_id": "VND-059",
+     "relation": "friend",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 4.0,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.906,
+     "at": "2029-02-18T01:16:40.660783+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Imran Nair",
+     "role": "partner",
+     "org": "a CA firm",
+     "area": "New DP Road",
+     "via": "Neelvik Agencies",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.869,
+     "at": "2029-02-18T01:16:40.660783+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Imran Nair, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Farah Banerjee mentioned you bought led bulbs from Omkar Electricals. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Imran Nair (partner, a CA firm)",
+       "text": "Delivery was on time; quality is decent for the price. The owner is very cooperative. I'm not sure they're registered, they first offered a bill without GST. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-8A7ACF",
+   "name": "HPC Electrical",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5958758,
+   "lon": 73.7976852,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "switch_board"
+   ],
+   "products": [
+    {
+     "sku": "WEB-8A7ACF-SWITCH",
+     "type": "switch_board",
+     "name": "Modular switch board",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 1.0,
+     "hsn": "8536",
+     "gst_pct": 18,
+     "stock": 211,
+     "list_price": 1234.0,
+     "floor_price": 1034.23,
+     "moq": 1,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 5,
+     "supply": {
+      "kind": "restock",
+      "per_month": 3786,
+      "start_lag_days": 14
+     },
+     "warranty_months": 12,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-06-25",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "moderate",
+     "opening_markup_pct": 2.5,
+     "concession": 0.4,
+     "max_rounds": 3,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "never"
+    },
+    "reliability": {
+     "tier": "average",
+     "on_time_prob": 0.6,
+     "delay_days": [
+      3,
+      9
+     ],
+     "honesty": 0.6,
+     "damage_rate": 0.012
+    }
+   },
+   "online": {
+    "found_via": "Referral from Kavion Enterprises (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/13964733496",
+    "osm_id": "node/13964733496",
+    "found_at": "2029-04-04T14:22:07.564470+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Namaste, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across HPC Electrical on Referral from Kavion Enterprises (listed on OpenStreetMap). We need modular switch board for a site in Pune. Could you tell me do you deal in modular switch board, your rate for about 1,000 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-04-04T14:22:07.564470+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Yes sir, we have it. Rate: \u20b91,234 per unit + 18% GST. Stock: 211 ready; for 1,000 we need about 19 days to dispatch to Pune. Payment: 100% against delivery. GST invoice will be given. For a firm order we can look at the rate again.",
+      "at": "2029-04-04T16:49:07.564470+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-055",
+      "name": "Kavion Enterprises",
+      "relation": "friend",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Rakesh Kulkarni, Kavion Enterprises",
+     "vendor_id": "VND-055",
+     "relation": "friend",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.5,
+      "behaviour": 3.5,
+      "extra_money": true,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.631,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Imran Khan",
+     "role": "purchase executive",
+     "org": "a hospital's admin wing",
+     "area": "the same area",
+     "via": "Kavion Enterprises",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 2.5,
+      "behaviour": 4.5,
+      "extra_money": false,
+      "registered": false,
+      "would_rebuy": true
+     },
+     "score": 0.794,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Imran Khan, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Rakesh Kulkarni mentioned you bought modular switch boards from HPC Electrical. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Imran Khan (purchase executive, a hospital's admin wing)",
+       "text": "They delivered on the date they gave; quality was average, a few pieces had finishing issues. The owner is very cooperative. I'm not sure they're registered, they first offered a bill without GST. We'd order from them again, yes.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ONL-DD32BC",
+   "name": "Vaidya Electricals",
+   "type": "dealer",
+   "city": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5607657,
+   "lon": 73.7862602,
+   "established": null,
+   "employees": null,
+   "gst_verified": null,
+   "gstin_stated": null,
+   "certifications": [],
+   "contact": {
+    "person": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null
+   },
+   "payment_terms": "100% against delivery",
+   "categories": [
+    "switch_board"
+   ],
+   "products": [
+    {
+     "sku": "WEB-DD32BC-SWITCH",
+     "type": "switch_board",
+     "name": "Modular switch board",
+     "brand": null,
+     "specs": {},
+     "to_spec": true,
+     "unit": "units",
+     "unit_weight_kg": 1.0,
+     "hsn": "8536",
+     "gst_pct": 18,
+     "stock": 272,
+     "list_price": 1240.0,
+     "floor_price": 1026.12,
+     "moq": 25,
+     "bulk_tiers": [
+      {
+       "min_qty": 100,
+       "discount_pct": 3
+      },
+      {
+       "min_qty": 1000,
+       "discount_pct": 6
+      }
+     ],
+     "dispatch_days": 7,
+     "supply": {
+      "kind": "restock",
+      "per_month": 602,
+      "start_lag_days": 6
+     },
+     "warranty_months": 0,
+     "price_source": "simulated",
+     "price_quote": null
+    }
+   ],
+   "reviews": [],
+   "public_rating": null,
+   "signals": {
+    "osm_since": "2026-06-08",
+    "physical_address": false
+   },
+   "history": [],
+   "flags": [],
+   "blacklisted": false,
+   "private": {
+    "negotiation": {
+     "style": "flexible",
+     "opening_markup_pct": 4.7,
+     "concession": 0.3,
+     "max_rounds": 2,
+     "quote_delay_days": [
+      0.4,
+      2.0
+     ],
+     "reply_delay_days": [
+      0.1,
+      0.6
+     ],
+     "no_response_prob": 0.05,
+     "freight_flex": "full"
+    },
+    "reliability": {
+     "tier": "good",
+     "on_time_prob": 0.8,
+     "delay_days": [
+      2,
+      5
+     ],
+     "honesty": 0.8,
+     "damage_rate": 0.005
+    }
+   },
+   "online": {
+    "found_via": "Referral from Arcaro Electric Supply Co (listed on OpenStreetMap)",
+    "source_url": "https://www.openstreetmap.org/node/13920500326",
+    "osm_id": "node/13920500326",
+    "found_at": "2029-04-04T14:22:07.564470+00:00",
+    "pages_read": [],
+    "pages_blocked": [],
+    "sells_item": null,
+    "item_evidence": null,
+    "products_seen": [],
+    "supplier_check": null,
+    "location_approx": false,
+    "place_id": null,
+    "real_fields": [
+     "name",
+     "location"
+    ],
+    "simulated_fields": [
+     "agent conversation",
+     "stock",
+     "dispatch time",
+     "payment terms",
+     "negotiation behaviour",
+     "delivery performance",
+     "rate",
+     "references (simulated conversations)"
+    ],
+    "discovery_chat": [
+     {
+      "from": "buyer",
+      "name": "Arjun Rao",
+      "text": "Hello, this is Arjun from Demo Infra Projects Pvt Ltd procurement. We came across Vaidya Electricals on Referral from Arcaro Electric Supply Co (listed on OpenStreetMap). We need modular switch board for a site in Pune. Could you tell me do you deal in modular switch board, your rate for about 1,000 units, how many you can give from ready stock, dispatch time to Pune, payment terms and whether you give a GST invoice?",
+      "at": "2029-04-04T14:22:07.564470+00:00",
+      "simulated": true
+     },
+     {
+      "from": "vendor",
+      "name": "Sales Team",
+      "text": "Haan ji, we supply it regularly. Rate: \u20b91,240 per unit + 18% GST. Stock: 272 ready; for 1,000 we need about 13 days to dispatch to Pune. Payment: 100% against delivery. GST invoice will be given. Rates are valid for 7 days.",
+      "at": "2029-04-04T17:48:07.564470+00:00",
+      "simulated": true
+     }
+    ],
+    "referred_by": [
+     {
+      "vendor_id": "VND-028",
+      "name": "Arcaro Electric Supply Co",
+      "relation": "customers",
+      "at": "2029-04-04T14:22:07.564470+00:00"
+     }
+    ]
+   },
+   "synthetic": false,
+   "simulated_agent": true,
+   "references": [
+    {
+     "kind": "referrer",
+     "name": "Suresh Rao, Arcaro Electric Supply Co",
+     "vendor_id": "VND-028",
+     "relation": "customers",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 5.0,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.962,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true
+    },
+    {
+     "kind": "customer",
+     "name": "Anand Khan",
+     "role": "proprietor",
+     "org": "an architecture studio",
+     "area": "the same area",
+     "via": "Arcaro Electric Supply Co",
+     "answers": {
+      "on_time": true,
+      "days_late": 0,
+      "quality": 3.5,
+      "behaviour": 4.0,
+      "extra_money": false,
+      "registered": true,
+      "would_rebuy": true
+     },
+     "score": 0.85,
+     "at": "2029-04-04T14:22:07.564470+00:00",
+     "simulated": true,
+     "conversation": [
+      {
+       "from": "buyer",
+       "name": "Arjun Rao",
+       "text": "Hello Anand Khan, I'm Arjun from Demo Infra Projects Pvt Ltd procurement. Suresh Rao mentioned you bought modular switch boards from Vaidya Electricals. Could you tell me how it went: delivery time, quality, how they behaved, and whether they asked for any extra money?",
+       "simulated": true
+      },
+      {
+       "from": "customer",
+       "name": "Anand Khan (proprietor, an architecture studio)",
+       "text": "They delivered on the date they gave; quality is decent for the price. They are polite and reply on WhatsApp. They're a registered firm, GST invoice was given. I'd buy from them again.",
+       "simulated": true
+      }
+     ]
+    }
+   ]
   }
  ]
 }

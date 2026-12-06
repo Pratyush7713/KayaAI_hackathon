@@ -18,5 +18,15 @@
   "by": "procurement@kaya.demo",
   "uploaded_at": "2026-12-05T14:02:38.470118+00:00",
   "url": "/files/4675114cb34e48c7"
+ },
+ "b39685c984824367": {
+  "id": "b39685c984824367",
+  "name": "LED.png",
+  "type": "image/png",
+  "size": 2233975,
+  "sha256": "ee23075c91bfa889e3f273bbb27745748fe91df8c22a9e17990f263756c16313",
+  "by": "procurement@kaya.demo",
+  "uploaded_at": "2026-12-06T13:29:34.932296+00:00",
+  "url": "/files/b39685c984824367"
  }
 }

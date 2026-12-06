@@ -423,10 +423,18 @@ REMEDY_WORDS = {"refund": "a refund of", "replacement": "a replacement of", "cre
 def buyer_complaint(p: Persona, to: Persona, r: random.Random, f: dict[str, Any]) -> str:
     """Template used when the local model is off or its draft fails the checks."""
     what = ISSUE_WORDS.get(f["issue"], "not acceptable")
-    ask = (f"Please arrange {REMEDY_WORDS[f['remedy']]} {f['affected']:,} units ({_money(f['amount'])} incl. GST)" if f.get("remedy") in REMEDY_WORDS
-           else f"Please replace the {f['affected']:,} units or refund {_money(f['amount'])} incl. GST")
-    body = (f"Regarding PO {f['po_id']} ({f['qty']:,} x {f['item']}), delivered on {_d(f['delivered'])}: on inspection at site, {f['affected']:,} units "
-            f"were found {what}. {ask}, and confirm the timeline. Photos and our goods-receipt remarks are available on request.")
+    if f.get("remedy") in REMEDY_WORDS:
+        ask = f"Please arrange {REMEDY_WORDS[f['remedy']]} {f['affected']:,} units ({_money(f['amount'])} incl. GST) and confirm the timeline."
+    else:  # complaint only: they decide on refund or replacement after the vendor's reply
+        ask = "Please explain what went wrong and tell us how you propose to make it right; we will decide on the next step after your reply."
+    if f["issue"] == "late":
+        found = f"{f['affected']:,} of the {f['qty']:,} units were delivered late (received on {_d(f['delivered'])})."
+    elif f["issue"] == "overcharged":
+        found = f"{f['affected']:,} units were billed above the agreed price."
+    else:
+        found = f"on inspection at site, {f['affected']:,} units were found {what}."
+    photos = f" {f['photos']} photo{'s are' if f['photos'] != 1 else ' is'} attached." if f.get("photos") else ""
+    body = f"Regarding PO {f['po_id']} ({f['qty']:,} x {f['item']}): {found} {ask}{photos}"
     return _wrap(body, p, to, r)
 
 

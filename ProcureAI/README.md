@@ -26,8 +26,9 @@ uvicorn procureai.backend.main:app --port 8000     # API + background clock
 cd web && npm install && npm run build && npx next start -p 3000   # or: npm run dev
 # NEXT_PUBLIC_API_URL defaults to http://localhost:8000
 
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests   # 133 tests, about 26 s
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests   # 145 tests, about 25 s
 python -m procureai.mcp_servers.server             # MCP server (stdio)
+python scripts/mcp_demo.py                         # connect as an MCP client and print answers with sources and confidence
 ```
 
 ### Conversational AI (optional, local)
@@ -38,14 +39,21 @@ The chat answers greetings and general questions, and understands items that are
 # no-sudo install used on the dev laptop: ~/.local/ollama
 mkdir -p ~/.local/ollama && cd ~/.local/ollama
 curl -L https://ollama.com/download/ollama-linux-amd64.tar.zst | tar --zstd -x
-OLLAMA_MODELS=$HOME/.local/ollama/models OLLAMA_KEEP_ALIVE=30m nohup ./bin/ollama serve > serve.log 2>&1 &
+OLLAMA_MODELS=$HOME/.local/ollama/models OLLAMA_KEEP_ALIVE=30m OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ./bin/ollama serve > serve.log 2>&1 &
 ./bin/ollama pull qwen2.5:7b      # 4.7 GB, best quality (fits a 6 GB GPU)
 ./bin/ollama pull qwen2.5:3b      # 1.9 GB, faster but weaker
 ```
 
-KayaAI picks `KAYA_CHAT_MODEL` if set, otherwise `qwen2.5:7b`, otherwise `qwen2.5:3b`. `KAYA_LLM=off` switches the model off. Status: **Settings → AI infrastructure**, or `GET /assistant/ai`.
+KayaAI picks `KAYA_CHAT_MODEL` if set, otherwise `qwen2.5:7b`, otherwise `qwen2.5:3b`. `KAYA_LLM=off` switches the model off at start-up; **Settings → AI infrastructure → Switch AI off** does it live, without a restart (admin or procurement manager). Status: **Settings → AI infrastructure**, or `GET /assistant/ai`.
 
-Or `docker compose up --build`. Web app: http://localhost:3000 · API docs: http://localhost:8000/docs
+Or with Docker:
+
+```bash
+docker compose up --build
+docker compose exec ollama ollama pull qwen2.5:7b   # once; qwen2.5:3b on smaller machines. Without a model the chat uses rules and templates only.
+```
+
+Web app: http://localhost:3000 · API docs: http://localhost:8000/docs
 
 ### Accounts (password `demo1234`, one-click buttons on the login page)
 
