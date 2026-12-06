@@ -90,7 +90,7 @@ Each scene has a **SHOW** column (what to click or type) and a **SAY** column (w
 
 | SHOW | SAY |
 |---|---|
-| Deck slide 9 (**Built for Amber**), then slide 10. | “KayaAI is a specialist Amber can call over MCP, with structured answers and sources. It runs offline on an open-weight model at zero token cost, and 130 automated tests cover these flows. Say what the site needs; KayaAI does the rest.” |
+| Deck slide 9 (**Built for Amber**), then slide 10. | “KayaAI is a specialist Amber can call over MCP, with structured answers and sources. It runs offline on an open-weight model at zero token cost, and 133 automated tests cover these flows. Say what the site needs; KayaAI does the rest.” |
 
 ---
 

@@ -3,8 +3,8 @@
 **An internal procurement assistant for our centres and head office.** You tell it what to buy in plain words; it finds trustworthy vendors, drafts the RFQ, negotiates with each vendor's agent, splits large orders, places the purchase orders after approval and chases deliveries by itself.
 Kaya AI Grand Challenge, **Track 03: Vertical Agents (Amber sub-agents)**
 
-- **Internal only.** The website is for our workers, organisers and administrators. There is no vendor portal: every vendor is represented by **its own software agent** on the server.
-- **Vendor database** (`data/market/vendors.json`): 78 synthetic vendors in 33 real Indian cities, 541 product listings with stock, list price, bulk discounts, dispatch time, capacity, reviews and past orders with us. Each vendor's **lowest acceptable price, negotiation style and real reliability are private to that vendor's agent.** The buyer side never sees them.
+- **Internal only.** The website is for our workers, organisers and administrators. Every vendor is represented by **its own software agent** on the server, and a test **Vendor Portal** (`/portal`) lets a person take over any vendor and reply themselves, so KayaAI is tested against real people too, not only simulated agents.
+- **Vendor database** (`data/market/vendors.json`): 78 synthetic vendors in 33 real Indian cities, 541 product listings (101 vendors and 580 listings once the 23 real businesses found online are added) with stock, list price, bulk discounts, dispatch time, capacity, reviews and past orders with us. Each vendor's **lowest acceptable price, negotiation style and real reliability are private to that vendor's agent.** The buyer side never sees them.
 - **Approvals.** Sending an RFQ and placing orders always need a **Procurement Manager**, by button or by replying *yes*.
 - **Simulated time.** Vendors take days to quote and deliver. A business clock (default *1 day = 2 minutes*, with fast-forward) drives quotations, negotiation rounds, purchase-order acknowledgements and delivery check-ins, even when nobody is in the chat.
 - Six specialist agents from the first version (bid leveling, compliance, discovery, prequalification, delivery risk, recommendation) are still available over REST and MCP.
@@ -26,7 +26,7 @@ uvicorn procureai.backend.main:app --port 8000     # API + background clock
 cd web && npm install && npm run build && npx next start -p 3000   # or: npm run dev
 # NEXT_PUBLIC_API_URL defaults to http://localhost:8000
 
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q         # 46 tests, incl. tests/test_kaya.py
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests   # 133 tests, about 26 s
 python -m procureai.mcp_servers.server             # MCP server (stdio)
 ```
 
@@ -211,6 +211,22 @@ estimate_freight                 inquiry_status           (read-only, KayaAI)
 
 RFQs and orders can't be approved over MCP: approvals stay with a person in the web app.
 
+**Every tool returns structured JSON with sources, a confidence score and a human hand-off flag.**
+
+- The six specialists return an `AgentRunResult`: `status` (`completed` / `needs_human_review` / `insufficient_data`), `result`, `evidence` (document, page, row or URL for each finding), `confidence` (`score`, `level`, `human_review_required`), `human_review` requests and `missing_information`.
+- The four KayaAI tools return the same envelope:
+
+```json
+{
+  "status": "completed | needs_human_review",
+  "data": { "...": "the answer" },
+  "sources": [{"type": "database_row | website | model | our_records | trust_factor", "source": "...", "url": "..."}],
+  "confidence": {"score": 0.7, "level": "medium", "rationale": "...", "human_review_required": false, "human_review_reason": null}
+}
+```
+
+  Confidence below 0.6, an unknown id, no matching vendor, a low-trust vendor or an inquiry waiting for approval sets `needs_human_review` instead of guessing. Vendors found online carry their OpenStreetMap URL, the pages read, and which fields are real and which are simulated.
+
 See `mcp_config.example.json` for a client configuration.
 
 ---
@@ -221,7 +237,9 @@ See `mcp_config.example.json` for a client configuration.
 |---|---|---|---|---|
 | **Fallback (active when Ollama is not running)** | `rule-based-extractor` | Local Python | **$0** | 0.10–0.55 ms per agent; ~1.5 ms for all six; ~160 ms per `POST /demo/run` HTTP round trip |
 | Private (default when available) | `qwen2.5:3b` (configurable via `LLM_MODEL`) | Ollama, local | **$0** | Used only for requirement extraction from free text. Not benchmarked here: time it with `meta.duration_ms` on your hardware. |
-| Chat assistant | `qwen2.5:7b`, else `qwen2.5:3b` | Ollama, local | **$0** | RTX 4050 6 GB, 3B: greeting ~0.3 s, question ~1 s, identifying a new item ~2.5 s. The 7B is slower but more accurate. |
+| Chat assistant | `qwen2.5:7b`, else `qwen2.5:3b` | Ollama, local | **$0** | RTX 4050 6 GB, 7B: new request ~3.2 s, correction ~4.2 s, first reply after a cold start ~9.2 s. 3B: greeting ~0.3 s, question ~1 s, identifying a new item ~2.5 s. |
+| Chat assistant, AI off (`KAYA_LLM=off`) | own rule-based chatbot (parsers, state machine, templates) | Local Python | **$0** | greeting 7 ms, new request 24 ms, screening every vendor 261 ms, choosing the vendor source 50 ms, approval 13 ms. Every flow works, request to delivery. |
+| Review analyser | own rule-based reader (no LLM) | Local Python | **$0** | polarity 97.8% / sentiment 95.3% on 680 synthetic reviews; 90.9% / 85% on 20 unseen reviews |
 | Optional benchmark | Any cloud model | Cloud API | Provider pricing | Off by default; needs `CLOUD_BENCHMARK_ENABLED=true` plus a key. Use synthetic data only. |
 
 The numbers above were measured on a 12th-gen Intel Core i5-12450H laptop with an RTX 4050 6 GB GPU (not used by the rule-based path), over 5 consecutive runs. Agent Monitor shows the live `duration_ms` of every run.
